@@ -32,6 +32,9 @@ button{
  font-size:16px;font-weight:bold;cursor:pointer;
 }
 button:hover{filter:brightness(1.1)}
+#unlockClock{max-width:950px;margin:12px auto;padding:12px;border:2px solid #76f5a5;border-radius:14px;background:#10253b;color:#fff;font-weight:bold;font-size:18px}
+#clockValue{color:#ffcf5a;font-size:24px;font-variant-numeric:tabular-nums}
+#modButton:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.6)}
 #jump{background:#ffca55}
 #message{font-size:19px;font-weight:bold;color:#facc15;min-height:27px}
 .help{color:#cbd5e1;font-size:14px;line-height:1.8}
@@ -60,11 +63,12 @@ button:hover{filter:brightness(1.1)}
  </div>
 </div>
 
+<div id="unlockClock">⏳ Chơi đủ 1 phút để mở MENU MOD: <span id="clockValue">01:00</span></div>
 <div id="message">Sẵn sàng chạy trốn chưa?</div>
 <button id="start">▶ BẮT ĐẦU</button>
 <button id="jump">⬆ NHẢY</button>
 <button id="restart">↻ CHƠI LẠI</button>
-<button id="modButton">🛠️ MENU MOD</button>
+<button id="modButton" disabled>🔒 MOD (CHƯA MỞ)</button>
 <div id="modPanel">
  <h2>⚡ MENU MOD</h2>
  <label class="mod-row">🛡️ Bất tử <input type="checkbox" id="modInvincible"></label>
@@ -92,6 +96,10 @@ bestEl.textContent=best;
 
 let player,obstacles,clouds,score,speed,state;
 let last=0,animation;
+let playSeconds=0;
+let modUnlocked=false;
+const clockValue=document.getElementById("clockValue");
+const modButton=document.getElementById("modButton");
 const mods={invincible:false,fast:false,highJump:false,bonus:false};
 
 function reset(){
@@ -259,6 +267,20 @@ function update(dt){
  if(state!=="running")return;
 
  let step=Math.min(dt/16.67,2);
+ if(!modUnlocked){
+  playSeconds+=dt/1000;
+  const left=Math.max(0,60-playSeconds);
+  const mm=String(Math.floor(left/60)).padStart(2,"0");
+  const ss=String(Math.floor(left%60)).padStart(2,"0");
+  clockValue.textContent=mm+":"+ss;
+  if(left<=0){
+   modUnlocked=true;
+   modButton.disabled=false;
+   modButton.textContent="🛠️ MENU MOD";
+   document.getElementById("unlockClock").innerHTML="🎉 Bạn đã chơi đủ 1 phút! MENU MOD đã được mở khóa.";
+   message.textContent="🎉 MỞ KHÓA MENU MOD THÀNH CÔNG!";
+  }
+ }
 
  // Người chạy
  player.vy+=0.75*step;
@@ -325,7 +347,8 @@ function loop(t){
 document.getElementById("start").onclick=start;
 document.getElementById("restart").onclick=start;
 document.getElementById("jump").onclick=jump;
-document.getElementById("modButton").onclick=()=>{
+modButton.onclick=()=>{
+ if(!modUnlocked)return;
  const panel=document.getElementById("modPanel");
  panel.style.display=panel.style.display==="block"?"none":"block";
 };
