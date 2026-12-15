@@ -35,6 +35,15 @@ button:hover{filter:brightness(1.1)}
 #jump{background:#ffca55}
 #message{font-size:19px;font-weight:bold;color:#facc15;min-height:27px}
 .help{color:#cbd5e1;font-size:14px;line-height:1.8}
+
+#modPanel{display:none;max-width:420px;margin:12px auto;padding:18px;background:#172b45;border:2px solid #76f5a5;border-radius:16px;text-align:left;box-shadow:0 8px 25px #0008}
+#modPanel h2{margin:0 0 12px;color:#76f5a5;text-align:center}
+.mod-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 4px;border-bottom:1px solid #ffffff25;font-weight:bold}
+.mod-row:last-child{border-bottom:0}
+.mod-row input{width:21px;height:21px;accent-color:#39d77c}
+#modButton{background:#a78bfa;color:#24134b}
+.mod-note{font-size:12px;color:#cbd5e1;text-align:center;margin:10px 0 0}
+
 </style>
 </head>
 <body>
@@ -55,6 +64,15 @@ button:hover{filter:brightness(1.1)}
 <button id="start">▶ BẮT ĐẦU</button>
 <button id="jump">⬆ NHẢY</button>
 <button id="restart">↻ CHƠI LẠI</button>
+<button id="modButton">🛠️ MENU MOD</button>
+<div id="modPanel">
+ <h2>⚡ MENU MOD</h2>
+ <label class="mod-row">🛡️ Bất tử <input type="checkbox" id="modInvincible"></label>
+ <label class="mod-row">🚀 Chạy siêu nhanh <input type="checkbox" id="modFast"></label>
+ <label class="mod-row">🦘 Nhảy cao <input type="checkbox" id="modHighJump"></label>
+ <label class="mod-row">💎 Nhân điểm x5 <input type="checkbox" id="modBonus"></label>
+ <p class="mod-note">Bật/tắt từng chế độ bất cứ lúc nào khi chơi.</p>
+</div>
 
 <p class="help">
  SPACE hoặc ↑ để nhảy · Điện thoại: chạm nút NHẢY<br>
@@ -74,6 +92,7 @@ bestEl.textContent=best;
 
 let player,obstacles,clouds,score,speed,state;
 let last=0,animation;
+const mods={invincible:false,fast:false,highJump:false,bonus:false};
 
 function reset(){
  player={x:220,y:235,w:30,h:48,vy:0,ground:true};
@@ -98,7 +117,7 @@ function jump(){
   start();return;
  }
  if(state==="running"&&player.ground){
-  player.vy=-15;
+  player.vy=mods.highJump?-22:-15;
   player.ground=false;
  }
 }
@@ -264,7 +283,8 @@ function update(dt){
   }
  }
 
- obstacles.forEach(o=>o.x-=speed*step);
+ const actualSpeed=speed*(mods.fast?2:1);
+ obstacles.forEach(o=>o.x-=actualSpeed*step);
  obstacles=obstacles.filter(o=>o.x>-60);
 
  clouds.forEach(c=>{
@@ -274,7 +294,7 @@ function update(dt){
 
  // Va chạm
  for(const o of obstacles){
-  if(player.x+30>o.x+4&&
+  if(!mods.invincible&&player.x+30>o.x+4&&
      player.x+5<o.x+o.w-4&&
      player.y+61>o.y+5&&
      player.y<o.y+o.h){
@@ -289,7 +309,7 @@ function update(dt){
   }
  }
 
- score+=step;
+ score+=step*(mods.bonus?5:1);
  scoreEl.textContent=Math.floor(score);
  speedEl.textContent=(speed/5).toFixed(1);
 }
@@ -305,6 +325,13 @@ function loop(t){
 document.getElementById("start").onclick=start;
 document.getElementById("restart").onclick=start;
 document.getElementById("jump").onclick=jump;
+document.getElementById("modButton").onclick=()=>{
+ const panel=document.getElementById("modPanel");
+ panel.style.display=panel.style.display==="block"?"none":"block";
+};
+for(const [key,id] of Object.entries({invincible:"modInvincible",fast:"modFast",highJump:"modHighJump",bonus:"modBonus"})){
+ document.getElementById(id).addEventListener("change",e=>{mods[key]=e.target.checked;});
+}
 
 document.addEventListener("keydown",e=>{
  if(e.code==="Space"||e.code==="ArrowUp"){
