@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10172e">
+<title>DemNguoc.com - Đồng hồ đếm ngược</title>
+<meta name="description" content="Đồng hồ đếm ngược trực tuyến miễn phí. Đặt giờ, bắt đầu và nhận chuông báo khi hết giờ.">
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh;
+  font-family: Arial, sans-serif; color: white;
+  background: radial-gradient(circle at top, #263b70, #10172e 65%, #080d1b);
+}
+header {
+  padding: 22px 7%;
+  display: flex; justify-content: space-between;
+  align-items: center; border-bottom: 1px solid #ffffff18;
+}
+.logo { font-size: 25px; font-weight: bold; color: #7dd3fc; }
+header span { color: #94a3b8; font-size: 13px; }
+main {
+  width: min(94%, 650px); margin: 55px auto;
+  padding: 35px 25px; text-align: center;
+  background: #182544; border: 1px solid #ffffff20;
+  border-radius: 25px; box-shadow: 0 20px 60px #0007;
+}
+h1 { font-size: 27px; }
+.subtitle { color: #94a3b8; font-size: 14px; }
+#timer {
+  font-size: clamp(65px, 15vw, 100px);
+  font-weight: bold; color: #7dd3fc;
+  text-shadow: 0 0 25px #38bdf8;
+  margin: 35px 0 12px; font-variant-numeric: tabular-nums;
+}
+#status { color: #cbd5e1; min-height: 22px; }
+.presets {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 9px; margin: 28px 0;
+}
+button {
+  border: 0; padding: 12px 17px; border-radius: 10px;
+  cursor: pointer; font-weight: bold; font-size: 14px;
+}
+.preset { background: #293b60; color: white; }
+.preset:hover { background: #365581; }
+.preset.active { background: #0369a1; }
+.custom {
+  display: flex; justify-content: center; flex-wrap: wrap;
+  gap: 10px; margin: 20px 0;
+}
+input {
+  width: 85px; padding: 12px; border-radius: 9px;
+  border: 1px solid #64748b; background: #101b34;
+  color: white; text-align: center; font-size: 17px;
+}
+.actions {
+  display: flex; justify-content: center;
+  flex-wrap: wrap; gap: 10px; margin-top: 25px;
+}
+.start { background: #16a34a; color: white; }
+.pause { background: #d97706; color: white; }
+.reset { background: #dc2626; color: white; }
+footer {
+  text-align: center; padding: 20px;
+  color: #64748b; font-size: 13px;
+}
+button:focus-visible, input:focus-visible {
+  outline: 2px solid #7dd3fc; outline-offset: 3px;
+}
+@media(max-width: 420px) {
+  main { padding: 25px 13px; }
+  header { padding: 18px 5%; }
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="logo">⏱ DEMNGUOC.COM</div>
+  <span>FREE ONLINE TIMER</span>
+</header>
+
+<main>
+  <h1>Đồng hồ đếm ngược</h1>
+  <p class="subtitle">Quản lý thời gian của bạn thật dễ dàng</p>
+
+  <div id="timer">30:00</div>
+  <div id="status">Sẵn sàng bắt đầu</div>
+
+  <div class="presets">
+    <button class="preset" data-time="60">1 phút</button>
+    <button class="preset" data-time="300">5 phút</button>
+    <button class="preset" data-time="600">10 phút</button>
+    <button class="preset" data-time="900">15 phút</button>
+    <button class="preset active" data-time="1800">30 phút</button>
+    <button class="preset" data-time="2700">45 phút</button>
+    <button class="preset" data-time="3600">60 phút</button>
+  </div>
+
+  <p class="subtitle">Hoặc tự chọn thời gian</p>
+  <div class="custom">
+    <input id="hours" type="number" min="0" max="99" value="0" aria-label="Giờ">
+    <input id="minutes" type="number" min="0" max="59" value="30" aria-label="Phút">
+    <input id="seconds" type="number" min="0" max="59" value="0" aria-label="Giây">
+  </div>
+  <div class="subtitle">Giờ &nbsp;&nbsp; Phút &nbsp;&nbsp; Giây</div>
+
+  <div class="actions">
+    <button class="start" id="start">▶ Bắt đầu</button>
+    <button class="pause" id="pause">⏸ Tạm dừng</button>
+    <button class="reset" id="reset">↻ Đặt lại</button>
+  </div>
+</main>
+
+<footer>
+  © 2026 DemNguoc.com · Đồng hồ đếm ngược miễn phí
+</footer>
+
+<script>
+let total = 1800;
+let remaining = total;
+let endAt = null;
+let interval = null;
+
+const timer = document.getElementById("timer");
+const statusText = document.getElementById("status");
+
+function formatTime(seconds) {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  const mm = String(m).padStart(2, "0");
+  const ss = String(s).padStart(2, "0");
+  return h > 0
+    ? String(h).padStart(2, "0") + ":" + mm + ":" + ss
+    : mm + ":" + ss;
+}
+
+function render() {
+  timer.textContent = formatTime(remaining);
+  document.title = formatTime(remaining) + " - DemNguoc.com";
+}
+
+function stop() {
+  clearInterval(interval);
+  interval = null;
+}
+
+function alarm() {
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    const ctx = new Audio();
+    [0, 0.4, 0.8].forEach(delay => {
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+      oscillator.frequency.value = 880;
+      gain.gain.setValueAtTime(0.15, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(
+        0.001, ctx.currentTime + delay + 0.25
+      );
+      oscillator.start(ctx.currentTime + delay);
+      oscillator.stop(ctx.currentTime + delay + 0.26);
+    });
+  } catch (e) {}
+}
+
+function tick() {
+  remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+  render();
+
+  if (remaining <= 0) {
+    stop();
+    endAt = null;
+    statusText.textContent = "🎉 ĐÃ HẾT GIỜ!";
+    alarm();
+    alert("Đã hết thời gian!");
+  }
+}
+
+function start() {
+  if (interval !== null || remaining <= 0) return;
+  endAt = Date.now() + remaining * 1000;
+  statusText.textContent = "Đang đếm ngược...";
+  interval = setInterval(tick, 200);
+  tick();
+}
+
+function pause() {
+  if (interval === null) return;
+  remaining = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+  stop();
+  endAt = null;
+  render();
+  statusText.textContent = "Đã tạm dừng";
+}
+
+function reset() {
+  stop();
+  endAt = null;
+  remaining = total;
+  render();
+  statusText.textContent = "Sẵn sàng bắt đầu";
+}
+
+function selectTime(seconds) {
+  if (seconds <= 0) return;
+  stop();
+  total = seconds;
+  remaining = seconds;
+  endAt = null;
+  render();
+  statusText.textContent = "Đã chọn thời gian";
+  document.querySelectorAll(".preset").forEach(btn => {
+    btn.classList.toggle(
+      "active", Number(btn.dataset.time) === seconds
+    );
+  });
+  document.getElementById("hours").value = Math.floor(seconds / 3600);
+  document.getElementById("minutes").value =
+    Math.floor((seconds % 3600) / 60);
+  document.getElementById("seconds").value = seconds % 60;
+}
+
+document.querySelectorAll(".preset").forEach(btn => {
+  btn.addEventListener("click", () => {
+    selectTime(Number(btn.dataset.time));
+  });
+});
+
+document.getElementById("start").onclick = start;
+document.getElementById("pause").onclick = pause;
+document.getElementById("reset").onclick = reset;
+
+document.querySelector(".custom").addEventListener("change", () => {
+  const h = Math.max(0, Math.min(99,
+    Number(document.getElementById("hours").value) || 0));
+  const m = Math.max(0, Math.min(59,
+    Number(document.getElementById("minutes").value) || 0));
+  const s = Math.max(0, Math.min(59,
+    Number(document.getElementById("seconds").value) || 0));
+
+  document.getElementById("hours").value = h;
+  document.getElementById("minutes").value = m;
+  document.getElementById("seconds").value = s;
+
+  selectTime(h * 3600 + m * 60 + s);
+});
+
+render();
+</script>
+</body>
+</html>
