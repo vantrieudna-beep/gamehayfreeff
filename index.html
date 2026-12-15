@@ -4,189 +4,320 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Khủng Long Phiêu Lưu</title>
+<title>Khủng Long Rượt Đuổi</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#101827;color:white;
- font-family:Arial,sans-serif;text-align:center;
- padding:25px 12px
+ margin:0;min-height:100vh;padding:22px 12px;
+ background:linear-gradient(135deg,#101b35,#172c42);
+ color:white;font-family:Arial,sans-serif;text-align:center;
 }
-h1{color:#73f5a5;font-size:30px}
-p{color:#cbd5e1}
+h1{color:#76f5a5;font-size:clamp(25px,5vw,40px)}
+.subtitle{color:#cbd5e1}
 .game{
- max-width:900px;margin:25px auto;
- background:#dff5ff;border-radius:18px;
- overflow:hidden;border:4px solid #334155
+ max-width:950px;margin:25px auto 15px;
+ border:4px solid #314c60;border-radius:18px;
+ overflow:hidden;background:#c8efff;
+ box-shadow:0 12px 35px #0006;
 }
-canvas{display:block;width:100%;height:auto}
-.info{
- display:flex;justify-content:space-around;
- color:#102338;padding:12px;font-weight:bold
+canvas{display:block;width:100%;height:auto;touch-action:manipulation}
+.stats{
+ display:flex;justify-content:space-around;gap:10px;
+ padding:14px;background:#f0f9ff;color:#17344b;
+ font-weight:bold;flex-wrap:wrap
 }
 button{
- border:0;border-radius:12px;padding:13px 25px;
- background:#37d67a;color:#092014;
- font-size:17px;font-weight:bold;cursor:pointer;
- margin:8px
+ border:0;border-radius:12px;padding:14px 22px;
+ margin:6px;background:#39d77c;color:#092416;
+ font-size:16px;font-weight:bold;cursor:pointer;
 }
-button:active{transform:scale(.96)}
-#message{color:#facc15;font-size:19px;font-weight:bold}
+button:hover{filter:brightness(1.1)}
+#jump{background:#ffca55}
+#message{font-size:19px;font-weight:bold;color:#facc15;min-height:27px}
+.help{color:#cbd5e1;font-size:14px;line-height:1.8}
 </style>
 </head>
 <body>
-<h1>🦖 KHỦNG LONG PHIÊU LƯU</h1>
-<p>Nhảy qua xương rồng và lập kỷ lục mới!</p>
+
+<h1>🦖 KHỦNG LONG RƯỢT ĐUỔI</h1>
+<p class="subtitle">Chạy thật nhanh! Đừng để khủng long bắt được bạn!</p>
 
 <div class="game">
- <canvas id="game" width="900" height="300"></canvas>
- <div class="info">
+ <canvas id="game" width="950" height="330"></canvas>
+ <div class="stats">
   <span>⭐ Điểm: <b id="score">0</b></span>
   <span>🏆 Kỷ lục: <b id="best">0</b></span>
+  <span>⚡ Tốc độ: <b id="speed">1</b></span>
  </div>
 </div>
 
-<div id="message">Nhấn BẮT ĐẦU để chơi!</div>
+<div id="message">Sẵn sàng chạy trốn chưa?</div>
 <button id="start">▶ BẮT ĐẦU</button>
 <button id="jump">⬆ NHẢY</button>
-<button id="reset">↻ CHƠI LẠI</button>
+<button id="restart">↻ CHƠI LẠI</button>
+
+<p class="help">
+ SPACE hoặc ↑ để nhảy · Điện thoại: chạm nút NHẢY<br>
+ Né xương rồng và chạy thật lâu để lập kỷ lục!
+</p>
 
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
 const scoreEl=document.getElementById("score");
 const bestEl=document.getElementById("best");
+const speedEl=document.getElementById("speed");
 const message=document.getElementById("message");
 
-let best=Number(localStorage.getItem("dinoBest")||0);
+let best=Number(localStorage.getItem("chaseBest")||0);
 bestEl.textContent=best;
 
-let dino,obstacles,clouds,score,speed,state,lastTime;
-function setup(){
- dino={x:85,y:215,w:42,h:48,vy:0,ground:true};
- obstacles=[];clouds=[];
- for(let i=0;i<5;i++)
-  clouds.push({x:i*220+80,y:40+Math.random()*65});
- score=0;speed=6;lastTime=0;
- scoreEl.textContent="0";
+let player,obstacles,clouds,score,speed,state;
+let last=0,animation;
+
+function reset(){
+ player={x:220,y:235,w:30,h:48,vy:0,ground:true};
+ obstacles=[];
+ clouds=[
+ {x:100,y:55},{x:420,y:85},{x:760,y:48}
+ ];
+ score=0;speed=5;
+ scoreEl.textContent=0;
+ speedEl.textContent=1;
 }
+
 function start(){
- setup();state="running";
- message.textContent="Cố lên! Né xương rồng nhé!";
+ reset();
+ state="running";
+ message.textContent="CHẠY ĐI! KHỦNG LONG ĐANG ĐUỔI!";
+ last=0;
 }
+
 function jump(){
- if(state==="ready"||state==="over"){start();return}
- if(state==="running"&&dino.ground){
-  dino.vy=-14;dino.ground=false;
+ if(state==="ready"||state==="over"){
+  start();return;
+ }
+ if(state==="running"&&player.ground){
+  player.vy=-15;
+  player.ground=false;
  }
 }
-function rect(x,y,w,h,color){
- ctx.fillStyle=color;ctx.fillRect(x,y,w,h);
+
+function rectangle(x,y,w,h,color){
+ ctx.fillStyle=color;
+ ctx.fillRect(x,y,w,h);
 }
+
+// Người đang chạy
+function drawPlayer(){
+ let x=player.x,y=player.y;
+ let run=state==="running"?Math.sin(score/3)*5:0;
+
+ // Đầu
+ rectangle(x+7,y,23,22,"#f1b98c");
+ // Tóc
+ rectangle(x+5,y-3,25,8,"#30221d");
+ rectangle(x+5,y+2,6,10,"#30221d");
+ // Mắt
+ rectangle(x+23,y+7,3,3,"#111");
+ // Áo đỏ
+ rectangle(x+5,y+22,27,20,"#e53935");
+ // Tay
+ rectangle(x-4,y+25+run,11,6,"#f1b98c");
+ rectangle(x+27,y+26-run,12,6,"#f1b98c");
+ // Quần xanh
+ rectangle(x+9,y+41,18,11,"#2455a4");
+ // Chân chuyển động
+ rectangle(x+8,y+49,7,12+run,"#2455a4");
+ rectangle(x+23,y+49,7,12-run,"#2455a4");
+ // Giày
+ rectangle(x+2,y+58+run,14,5,"#333");
+ rectangle(x+22,y+58-run,14,5,"#333");
+}
+
+// Khủng long T-Rex
 function drawDino(){
- let x=dino.x,y=dino.y;
- // Khủng long pixel
- rect(x+8,y,27,25,"#16834c");
- rect(x+25,y-8,17,17,"#16834c");
- rect(x+35,y-3,4,4,"white");
- rect(x+37,y-2,2,2,"black");
- rect(x,y+23,30,16,"#16834c");
- rect(x+3,y+36,9,12,"#16834c");
- rect(x+23,y+36,9,12,"#16834c");
- rect(x-7,y+22,12,7,"#16834c");
- rect(x+27,y+7,12,4,"#16834c");
+ let x=35,y=215;
+ let wobble=state==="running"?Math.sin(score/4)*3:0;
+
+ // Đuôi
+ rectangle(x-12,y+35,25,12,"#268347");
+ rectangle(x-22,y+31,15,8,"#268347");
+ // Thân
+ rectangle(x+5,y+19,62,39,"#23894c");
+ // Cổ và đầu
+ rectangle(x+43,y+1,29,32,"#23894c");
+ rectangle(x+60,y+18,22,13,"#23894c");
+ // Mõm
+ rectangle(x+65,y+28,20,8,"#23894c");
+ // Mắt
+ rectangle(x+61,y+7,7,7,"white");
+ rectangle(x+65,y+9,3,4,"#111");
+ // Miệng
+ rectangle(x+70,y+37,14,3,"#183b25");
+ // Tay
+ rectangle(x+42,y+34,10,13,"#176c3c");
+ rectangle(x+52,y+42,8,4,"#176c3c");
+ // Chân
+ rectangle(x+13,y+53,14,13+wobble,"#176c3c");
+ rectangle(x+49,y+53,14,13-wobble,"#176c3c");
+ rectangle(x+7,y+64+wobble,21,5,"#164b30");
+ rectangle(x+46,y+64-wobble,21,5,"#164b30");
 }
+
 function drawCactus(o){
- rect(o.x+9,o.y,12,o.h,"#24834b");
- rect(o.x,o.y+13,10,7,"#24834b");
- rect(o.x,o.y+13,7,17,"#24834b");
- rect(o.x+20,o.y+22,9,7,"#24834b");
- rect(o.x+22,o.y+22,7,16,"#24834b");
+ let x=o.x,y=o.y;
+ rectangle(x+10,y,13,o.h,"#267d42");
+ rectangle(x,y+14,12,8,"#267d42");
+ rectangle(x,y+14,7,20,"#267d42");
+ rectangle(x+21,y+22,11,8,"#267d42");
+ rectangle(x+25,y+22,7,20,"#267d42");
 }
+
 function draw(){
- ctx.clearRect(0,0,900,300);
- let sky=ctx.createLinearGradient(0,0,0,300);
- sky.addColorStop(0,"#b8eaff");
- sky.addColorStop(1,"#f2fbff");
- ctx.fillStyle=sky;ctx.fillRect(0,0,900,300);
+ ctx.clearRect(0,0,950,330);
+
+ let sky=ctx.createLinearGradient(0,0,0,330);
+ sky.addColorStop(0,"#8edaff");
+ sky.addColorStop(1,"#f4fcff");
+ ctx.fillStyle=sky;
+ ctx.fillRect(0,0,950,330);
+
+ // Mặt trời
+ ctx.fillStyle="#ffdb71";
+ ctx.beginPath();
+ ctx.arc(820,65,32,0,Math.PI*2);
+ ctx.fill();
 
  // Mây
  clouds.forEach(c=>{
-  ctx.fillStyle="rgba(255,255,255,.9)";
+  ctx.fillStyle="white";
   ctx.beginPath();
-  ctx.arc(c.x,c.y,17,0,Math.PI*2);
-  ctx.arc(c.x+20,c.y-7,20,0,Math.PI*2);
-  ctx.arc(c.x+42,c.y,15,0,Math.PI*2);
+  ctx.arc(c.x,c.y,15,0,Math.PI*2);
+  ctx.arc(c.x+18,c.y-7,20,0,Math.PI*2);
+  ctx.arc(c.x+38,c.y,14,0,Math.PI*2);
   ctx.fill();
  });
 
- // Mặt đất
- rect(0,263,900,37,"#d6b47b");
- rect(0,263,900,4,"#92734b");
- for(let i=0;i<900;i+=45){
-  rect((i-(score*speed/3)%45),279,15,3,"#ad8a5a");
+ // Núi xa
+ ctx.fillStyle="#a9d5ad";
+ ctx.beginPath();
+ ctx.moveTo(0,260);
+ ctx.lineTo(140,155);
+ ctx.lineTo(270,260);
+ ctx.lineTo(430,170);
+ ctx.lineTo(600,260);
+ ctx.lineTo(770,160);
+ ctx.lineTo(950,260);
+ ctx.fill();
+
+ // Đất
+ rectangle(0,290,950,40,"#d6ae72");
+ rectangle(0,290,950,5,"#87633c");
+
+ for(let i=0;i<950;i+=50){
+  let offset=(score*speed/3)%50;
+  rectangle(i-offset,310,15,3,"#ae8958");
  }
 
  obstacles.forEach(drawCactus);
  drawDino();
+ drawPlayer();
 
  if(state==="ready"||state==="over"){
   ctx.fillStyle="rgba(10,30,45,.75)";
-  ctx.fillRect(220,90,460,85);
+  ctx.fillRect(230,95,490,105);
   ctx.fillStyle="white";
   ctx.textAlign="center";
-  ctx.font="bold 28px Arial";
-  ctx.fillText(state==="ready"?"SẴN SÀNG CHƯA?":"GAME OVER!",450,127);
+  ctx.font="bold 29px Arial";
+  ctx.fillText(state==="ready"?"SẴN SÀNG CHƯA?":"BẠN ĐÃ BỊ BẮT!",475,137);
   ctx.font="18px Arial";
-  ctx.fillText(state==="ready"?"Nhấn BẮT ĐẦU để chạy":"Nhấn CHƠI LẠI nhé!",450,153);
+  ctx.fillText(state==="ready"?"Nhấn BẮT ĐẦU để chạy":"Nhấn CHƠI LẠI để thử sức!",475,170);
  }
 }
+
 function update(dt){
  if(state!=="running")return;
+
  let step=Math.min(dt/16.67,2);
- dino.vy+=0.72*step;
- dino.y+=dino.vy*step;
- if(dino.y>=215){dino.y=215;dino.vy=0;dino.ground=true}
 
- speed+=0.0015*step;
- if(Math.random()<0.018*step){
-  obstacles.push({x:920,y:222,w:30,h:41+Math.random()*18});
+ // Người chạy
+ player.vy+=0.75*step;
+ player.y+=player.vy*step;
+
+ if(player.y>=235){
+  player.y=235;
+  player.vy=0;
+  player.ground=true;
  }
- obstacles.forEach(o=>o.x-=speed*step);
- obstacles=obstacles.filter(o=>o.x>-50);
 
- clouds.forEach(c=>{c.x-=0.5*step;if(c.x<-60)c.x=950});
+ // Tăng tốc
+ speed+=0.0015*step;
 
- for(const o of obstacles){
-  if(dino.x+35>o.x+3&&dino.x+8<o.x+o.w-3&&
-     dino.y+dino.h>o.y+4&&dino.y<o.y+o.h){
-   state="over";
-   message.textContent="Bạn đã thua! Hãy thử lại nhé!";
-   if(score>best){
-    best=score;
-    localStorage.setItem("dinoBest",best);
-    bestEl.textContent=best;
-   }
+ // Tạo chướng ngại vật
+ if(Math.random()<0.018*step){
+  let lastObstacle=obstacles[obstacles.length-1];
+  if(!lastObstacle||lastObstacle.x<580){
+   obstacles.push({
+    x:970,y:246,w:32,h:44+Math.random()*15
+   });
   }
  }
+
+ obstacles.forEach(o=>o.x-=speed*step);
+ obstacles=obstacles.filter(o=>o.x>-60);
+
+ clouds.forEach(c=>{
+  c.x-=0.45*step;
+  if(c.x<-60)c.x=980;
+ });
+
+ // Va chạm
+ for(const o of obstacles){
+  if(player.x+30>o.x+4&&
+     player.x+5<o.x+o.w-4&&
+     player.y+61>o.y+5&&
+     player.y<o.y+o.h){
+    state="over";
+    message.textContent="Khủng long đã bắt được bạn!";
+    if(Math.floor(score)>best){
+     best=Math.floor(score);
+     localStorage.setItem("chaseBest",best);
+     bestEl.textContent=best;
+    }
+    break;
+  }
+ }
+
  score+=step;
  scoreEl.textContent=Math.floor(score);
+ speedEl.textContent=(speed/5).toFixed(1);
 }
+
 function loop(t){
- let dt=lastTime?t-lastTime:16.67;
- lastTime=t;update(dt);draw();
- requestAnimationFrame(loop);
+ let dt=last?t-last:16.67;
+ last=t;
+ update(dt);
+ draw();
+ animation=requestAnimationFrame(loop);
 }
+
 document.getElementById("start").onclick=start;
-document.getElementById("reset").onclick=start;
+document.getElementById("restart").onclick=start;
 document.getElementById("jump").onclick=jump;
+
 document.addEventListener("keydown",e=>{
  if(e.code==="Space"||e.code==="ArrowUp"){
-  e.preventDefault();jump();
+  e.preventDefault();
+  jump();
  }
 });
+
 canvas.addEventListener("pointerdown",jump);
-setup();state="ready";requestAnimationFrame(loop);
+
+reset();
+state="ready";
+animation=requestAnimationFrame(loop);
 </script>
 </body>
 </html>
