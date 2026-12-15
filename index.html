@@ -34,7 +34,7 @@ button{
 button:hover{filter:brightness(1.1)}
 #unlockClock{max-width:950px;margin:12px auto;padding:12px;border:2px solid #76f5a5;border-radius:14px;background:#10253b;color:#fff;font-weight:bold;font-size:18px}
 #clockValue{color:#ffcf5a;font-size:24px;font-variant-numeric:tabular-nums}
-#modButton:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.6)}
+#modButton:not(.unlocked){background:#64748b;color:#fff;cursor:pointer}
 #jump{background:#ffca55}
 #message{font-size:19px;font-weight:bold;color:#facc15;min-height:27px}
 .help{color:#cbd5e1;font-size:14px;line-height:1.8}
@@ -68,7 +68,7 @@ button:hover{filter:brightness(1.1)}
 <button id="start">▶ BẮT ĐẦU</button>
 <button id="jump">⬆ NHẢY</button>
 <button id="restart">↻ CHƠI LẠI</button>
-<button id="modButton" disabled>🔒 MOD (CHƯA MỞ)</button>
+<button id="modButton">🔒 MENU MOD (ĐANG KHÓA)</button>
 <div id="modPanel">
  <h2>⚡ MENU MOD</h2>
  <label class="mod-row">🛡️ Bất tử <input type="checkbox" id="modInvincible"></label>
@@ -275,8 +275,8 @@ function update(dt){
   clockValue.textContent=mm+":"+ss;
   if(left<=0){
    modUnlocked=true;
-   modButton.disabled=false;
-   modButton.textContent="🛠️ MENU MOD";
+   modButton.classList.add("unlocked");
+   modButton.textContent="🛠️ MENU MOD (ĐÃ MỞ)";
    document.getElementById("unlockClock").innerHTML="🎉 Bạn đã chơi đủ 1 phút! MENU MOD đã được mở khóa.";
    message.textContent="🎉 MỞ KHÓA MENU MOD THÀNH CÔNG!";
   }
@@ -348,7 +348,12 @@ document.getElementById("start").onclick=start;
 document.getElementById("restart").onclick=start;
 document.getElementById("jump").onclick=jump;
 modButton.onclick=()=>{
- if(!modUnlocked)return;
+ if(!modUnlocked){
+  const left=Math.max(0,60-playSeconds);
+  const sec=Math.ceil(left);
+  alert("🔒 MENU MOD ĐANG KHÓA!\nBạn cần chơi đủ 1 phút nữa mới mở được.\nCòn "+sec+" giây.");
+  return;
+ }
  const panel=document.getElementById("modPanel");
  panel.style.display=panel.style.display==="block"?"none":"block";
 };
