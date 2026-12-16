@@ -126,6 +126,7 @@ const mods={invincible:false,fast:false,highJump:false,bonus:false,freezeDino:fa
 
 function reset(){
  player={x:220,y:235,w:30,h:48,vy:0,ground:true};
+ explodeTriggered=false;explodeTimer=0;
  missileActive=false;missileTimer=0;missileHit=false;hiding=false;missileTriggered=false;
  nukeActive=false;nukeTimer=0;nukeTriggered=false;
  document.getElementById("hideButton").textContent="🕳️ NÚP XUỐNG HẦM (CHẠM 1 LẦN)";
