@@ -408,8 +408,10 @@ function update(dt){
  if(Math.random()<0.018*step){
   let lastObstacle=obstacles[obstacles.length-1];
   if(!lastObstacle||lastObstacle.x<580){
+   const cactusScale=mods.bigCactus?2.2:1;
+   const cactusHeight=(44+Math.random()*15)*cactusScale;
    obstacles.push({
-    x:970,y:246,w:32*(mods.bigCactus?2.2:1),h:(44+Math.random()*15)*(mods.bigCactus?2.2:1),scale:mods.bigCactus?2.2:1
+    x:970,y:290-cactusHeight,w:32*cactusScale,h:cactusHeight,scale:cactusScale
    });
   }
  }
