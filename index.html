@@ -33,6 +33,11 @@ button{
 }
 button:hover{filter:brightness(1.1)}
 #hideButton{background:#38bdf8;color:#082f49}
+/* Hai nút kỹ năng đặt cạnh nhau, gọn để không che khu vực chơi */
+#freezeButton,#powerButton{display:inline-block;width:calc(50% - 18px);max-width:300px;min-width:145px;padding:11px 8px;margin:5px 4px;font-size:14px;vertical-align:top;white-space:normal;}
+#freezeButton{background:#67e8f9;color:#164e63}
+#powerButton{background:#c4b5fd;color:#312e81}
+@media(max-width:520px){#freezeButton,#powerButton{width:calc(50% - 14px);min-width:0;font-size:12px;padding:10px 5px;margin:4px 2px;}}
 #hideButton.active{background:#facc15;color:#422006;box-shadow:0 0 0 4px #facc5580;transform:scale(1.04)}
 #unlockClock{max-width:950px;margin:12px auto;padding:12px;border:2px solid #76f5a5;border-radius:14px;background:#10253b;color:#fff;font-weight:bold;font-size:18px}
 #clockValue{color:#ffcf5a;font-size:24px;font-variant-numeric:tabular-nums}
