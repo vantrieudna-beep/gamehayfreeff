@@ -80,12 +80,13 @@ button:hover{filter:brightness(1.1)}
  <label class="mod-row">🚀 Chạy siêu nhanh <input type="checkbox" id="modFast"></label>
  <label class="mod-row">🦘 Nhảy cao <input type="checkbox" id="modHighJump"></label>
  <label class="mod-row">💎 Nhân điểm x5 <input type="checkbox" id="modBonus"></label>
+ <label class="mod-row">🌵 Xương rồng siêu to <input type="checkbox" id="modBigCactus"></label>
  <p class="mod-note">Bật/tắt từng chế độ bất cứ lúc nào khi chơi.</p>
 </div>
 
 <p class="help">
  SPACE hoặc ↑ để nhảy · ↓ hoặc nút NÚP để trốn tên lửa<br>
-Đạt 1.000 điểm: khủng long biến mất, tên lửa xuất hiện! Hãy núp trong 2 giây!
+Đạt 1.000 điểm: tên lửa xuất hiện, núp trong 2 giây! · Đạt 5.000 điểm: bom hạt nhân, chỉ có 1 giây để núp!
 </p>
 
 <script>
@@ -106,6 +107,7 @@ let playSeconds=0;
 let modUnlocked=false;
 let missileActive=false,missileTimer=0,missileX=220,missileHit=false;
 let hiding=false,missileTriggered=false;
+let nukeActive=false,nukeTimer=0,nukeTriggered=false;
 const clockValue=document.getElementById("clockValue");
 const modButton=document.getElementById("modButton");
 const mods={invincible:false,fast:false,highJump:false,bonus:false};
@@ -113,6 +115,8 @@ const mods={invincible:false,fast:false,highJump:false,bonus:false};
 function reset(){
  player={x:220,y:235,w:30,h:48,vy:0,ground:true};
  missileActive=false;missileTimer=0;missileHit=false;hiding=false;missileTriggered=false;
+ nukeActive=false;nukeTimer=0;nukeTriggered=false;
+ document.getElementById("hideButton").textContent="🕳️ NÚP XUỐNG HẦM (CHẠM 1 LẦN)";
  document.getElementById("hideButton").classList.remove("active");
  obstacles=[];
  clouds=[
@@ -221,12 +225,14 @@ function drawDino(){
 }
 
 function drawCactus(o){
- let x=o.x,y=o.y;
- rectangle(x+10,y,13,o.h,"#267d42");
- rectangle(x,y+14,12,8,"#267d42");
- rectangle(x,y+14,7,20,"#267d42");
- rectangle(x+21,y+22,11,8,"#267d42");
- rectangle(x+25,y+22,7,20,"#267d42");
+ let x=o.x,y=o.y,scale=o.scale||1;
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ rectangle(10,0,13,o.h/scale,"#267d42");
+ rectangle(0,14,12,8,"#267d42");
+ rectangle(0,14,7,20,"#267d42");
+ rectangle(21,22,11,8,"#267d42");
+ rectangle(25,22,7,20,"#267d42");
+ ctx.restore();
 }
 
 function draw(){
@@ -276,7 +282,7 @@ function draw(){
  }
 
  obstacles.forEach(drawCactus);
- if(!missileActive)drawDino();
+ if(!missileActive&&!nukeActive)drawDino();
  drawPlayer();
  if(hiding){
   rectangle(player.x-20,286,68,44,"#704321");
@@ -296,6 +302,16 @@ function draw(){
   ctx.fillText("🚨 TÊN LỬA! NHẤN ↓ ĐỂ NÚP!",475,45);
   ctx.font="bold 18px Arial";ctx.fillText("Còn "+Math.max(0,2-missileTimer).toFixed(1)+" giây",475,72);
   if(hiding){ctx.fillStyle="#075985";ctx.font="bold 18px Arial";ctx.fillText("BẠN ĐANG NÚP AN TOÀN!",475,105);}
+ }
+ if(nukeActive){
+  const p=Math.min(1,nukeTimer/1);
+  const bombY=-35+p*285;
+  ctx.fillStyle="#202938";ctx.beginPath();ctx.arc(475,bombY,20,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#facc15";ctx.fillRect(485,bombY-25,13,7);
+  ctx.fillStyle="#991b1b";ctx.font="bold 24px Arial";ctx.textAlign="center";
+  ctx.fillText("☢️ BOM HẠT NHÂN! NÚP NGAY!",475,45);
+  ctx.font="bold 19px Arial";ctx.fillText("CÒN "+Math.max(0,1-nukeTimer).toFixed(1)+" GIÂY!",475,75);
+  if(hiding){ctx.fillStyle="#075985";ctx.font="bold 18px Arial";ctx.fillText("BẠN ĐANG Ở DƯỚI HẦM AN TOÀN!",475,108);}
  }
 
  if(state==="ready"||state==="over"){
@@ -327,6 +343,29 @@ function update(dt){
    document.getElementById("unlockClock").innerHTML="🎉 Bạn đã chơi đủ 20 phút! MENU MOD đã được mở khóa.";
    message.textContent="🎉 MỞ KHÓA MENU MOD THÀNH CÔNG!";
   }
+ }
+
+ // Bom hạt nhân xuất hiện ở 5.000 điểm (ưu tiên sự kiện này trước)
+ if(!nukeTriggered && score>=5000){
+  nukeTriggered=true;nukeActive=true;nukeTimer=0;hiding=false;
+  document.getElementById("hideButton").classList.remove("active");
+  document.getElementById("hideButton").textContent="🕳️ NÚP XUỐNG HẦM NGAY!";
+  message.textContent="☢️ BOM HẠT NHÂN! BẠN CHỈ CÓ 1 GIÂY ĐỂ TRỐN!";
+ }
+ if(nukeActive){
+  nukeTimer+=dt/1000;
+  if(nukeTimer>=1){
+   nukeActive=false;
+   if(!hiding&&!mods.invincible){
+    state="over";message.textContent="☢️ Bom hạt nhân phát nổ! Bạn không kịp trốn!";
+    if(Math.floor(score)>best){best=Math.floor(score);localStorage.setItem("chaseBest",best);bestEl.textContent=best;}
+   }else{
+    hiding=false;document.getElementById("hideButton").classList.remove("active");
+    hideButton.textContent="🕳️ NÚP XUỐNG HẦM (CHẠM 1 LẦN)";
+    message.textContent="✅ Bạn đã nấp an toàn qua vụ nổ hạt nhân!";
+   }
+  }
+  if(nukeActive)return;
  }
 
  // Sự kiện tên lửa bắt đầu khi đạt 1.000 điểm
@@ -370,7 +409,7 @@ function update(dt){
   let lastObstacle=obstacles[obstacles.length-1];
   if(!lastObstacle||lastObstacle.x<580){
    obstacles.push({
-    x:970,y:246,w:32,h:44+Math.random()*15
+    x:970,y:246,w:32*(mods.bigCactus?2.2:1),h:(44+Math.random()*15)*(mods.bigCactus?2.2:1),scale:mods.bigCactus?2.2:1
    });
   }
  }
@@ -418,14 +457,14 @@ document.getElementById("start").onclick=start;
 document.getElementById("restart").onclick=start;
 document.getElementById("jump").onclick=jump;
 function setHiding(value){
- if(state!=="running"||!missileActive)return;
+ if(state!=="running"||(!missileActive&&!nukeActive))return;
  hiding=value;
  document.getElementById("hideButton").classList.toggle("active",hiding);
 }
 const hideButton=document.getElementById("hideButton");
 hideButton.addEventListener("click",()=>{
  if(state!=="running")return;
- if(!missileActive){message.textContent="🕳️ Hầm trú ẩn sẽ dùng khi tên lửa xuất hiện ở 1.000 điểm!";return;}
+ if(!missileActive&&!nukeActive){message.textContent="🕳️ Hầm sẽ dùng khi tên lửa hoặc bom hạt nhân xuất hiện!";return;}
  hiding=true;
  hideButton.classList.add("active");
  hideButton.textContent="✅ ĐANG NÚP TRONG HẦM!";
@@ -445,7 +484,7 @@ modButton.onclick=()=>{
  const panel=document.getElementById("modPanel");
  panel.style.display=panel.style.display==="block"?"none":"block";
 };
-for(const [key,id] of Object.entries({invincible:"modInvincible",fast:"modFast",highJump:"modHighJump",bonus:"modBonus"})){
+for(const [key,id] of Object.entries({invincible:"modInvincible",fast:"modFast",highJump:"modHighJump",bonus:"modBonus",bigCactus:"modBigCactus"})){
  document.getElementById(id).addEventListener("change",e=>{mods[key]=e.target.checked;});
 }
 
