@@ -33,7 +33,7 @@ button{
 }
 button:hover{filter:brightness(1.1)}
 #hideButton{background:#38bdf8;color:#082f49}
-#hideButton.active{background:#facc15;color:#422006}
+#hideButton.active{background:#facc15;color:#422006;box-shadow:0 0 0 4px #facc5580;transform:scale(1.04)}
 #unlockClock{max-width:950px;margin:12px auto;padding:12px;border:2px solid #76f5a5;border-radius:14px;background:#10253b;color:#fff;font-weight:bold;font-size:18px}
 #clockValue{color:#ffcf5a;font-size:24px;font-variant-numeric:tabular-nums}
 #modButton:not(.unlocked){background:#64748b;color:#fff;cursor:pointer}
@@ -70,7 +70,7 @@ button:hover{filter:brightness(1.1)}
 <div id="message">Sẵn sàng chạy trốn chưa?</div>
 <button id="start">▶ BẮT ĐẦU</button>
 <button id="jump">⬆ NHẢY</button>
-<button id="hideButton">⬇ NÚP DƯỚI ĐẤT</button>
+<button id="hideButton">🕳️ NÚP XUỐNG HẦM (CHẠM 1 LẦN)</button>
 <button id="skinButton">👦 SKIN: BÉ TRAI</button>
 <button id="restart">↻ CHƠI LẠI</button>
 <button id="modButton">🔒 MENU MOD (ĐANG KHÓA)</button>
@@ -147,7 +147,14 @@ function rectangle(x,y,w,h,color){
 
 // Người đang chạy
 function drawPlayer(){
- let x=player.x,y=player.y+(hiding?45:0);
+ let x=player.x,y=player.y;
+ if(hiding){
+  rectangle(x+4,270,23,14,"#f1b98c");
+  rectangle(x+2,267,27,6,girlSkin?"#3b241c":"#30221d");
+  rectangle(x-5,283,42,13,girlSkin?"#ff72b6":"#e53935");
+  rectangle(x+1,295,31,9,girlSkin?"#7546b8":"#2455a4");
+  return;
+ }
  let run=state==="running"?Math.sin(score/3)*5:0;
 
  if(girlSkin){
@@ -271,7 +278,12 @@ function draw(){
  obstacles.forEach(drawCactus);
  if(!missileActive)drawDino();
  drawPlayer();
- if(hiding){rectangle(0,290,950,40,"#d6ae72");rectangle(0,290,950,5,"#87633c");}
+ if(hiding){
+  rectangle(player.x-20,286,68,44,"#704321");
+  rectangle(player.x-20,286,68,5,"#4b2e1b");
+  rectangle(player.x-27,280,10,10,"#9b7044");
+  rectangle(player.x+45,280,10,10,"#9b7044");
+ }
  if(missileActive){
   // Tên lửa lao xuống vị trí người chơi
   const progress=Math.min(1,missileTimer/2);
@@ -333,6 +345,7 @@ function update(dt){
    }else{
     missileActive=false;hiding=false;
     document.getElementById("hideButton").classList.remove("active");
+    hideButton.textContent="🕳️ NÚP XUỐNG HẦM (CHẠM 1 LẦN)";
     message.textContent="✅ Bạn đã trốn thoát tên lửa! Khủng long quay lại!";
    }
   }
@@ -410,8 +423,13 @@ function setHiding(value){
  document.getElementById("hideButton").classList.toggle("active",hiding);
 }
 const hideButton=document.getElementById("hideButton");
-hideButton.addEventListener("pointerdown",()=>setHiding(true));
-["pointerup","pointerleave","pointercancel"].forEach(ev=>hideButton.addEventListener(ev,()=>setHiding(false)));
+hideButton.addEventListener("click",()=>{
+ if(state!=="running")return;
+ if(!missileActive){message.textContent="🕳️ Hầm trú ẩn sẽ dùng khi tên lửa xuất hiện ở 1.000 điểm!";return;}
+ hiding=true;
+ hideButton.classList.add("active");
+ hideButton.textContent="✅ ĐANG NÚP TRONG HẦM!";
+});
 document.getElementById("skinButton").onclick=()=>{
  girlSkin=!girlSkin;
  document.getElementById("skinButton").textContent=girlSkin?"👧 SKIN: BÉ GÁI":"👦 SKIN: BÉ TRAI";
@@ -438,6 +456,8 @@ document.addEventListener("keydown",e=>{
  }
  if(e.code==="ArrowDown"){
   e.preventDefault();setHiding(true);
+  document.getElementById("hideButton").classList.add("active");
+  document.getElementById("hideButton").textContent="✅ ĐANG NÚP TRONG HẦM!";
  }
 });
 document.addEventListener("keyup",e=>{if(e.code==="ArrowDown")setHiding(false);});
