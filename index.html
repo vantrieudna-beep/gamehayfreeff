@@ -36,6 +36,7 @@ button:hover{filter:brightness(1.1)}
 #clockValue{color:#ffcf5a;font-size:24px;font-variant-numeric:tabular-nums}
 #modButton:not(.unlocked){background:#64748b;color:#fff;cursor:pointer}
 #jump{background:#ffca55}
+#skinButton{background:#f9a8d4;color:#581c42}
 #message{font-size:19px;font-weight:bold;color:#facc15;min-height:27px}
 .help{color:#cbd5e1;font-size:14px;line-height:1.8}
 
@@ -67,6 +68,7 @@ button:hover{filter:brightness(1.1)}
 <div id="message">Sẵn sàng chạy trốn chưa?</div>
 <button id="start">▶ BẮT ĐẦU</button>
 <button id="jump">⬆ NHẢY</button>
+<button id="skinButton">👦 SKIN: BÉ TRAI</button>
 <button id="restart">↻ CHƠI LẠI</button>
 <button id="modButton">🔒 MENU MOD (ĐANG KHÓA)</button>
 <div id="modPanel">
@@ -96,6 +98,7 @@ bestEl.textContent=best;
 
 let player,obstacles,clouds,score,speed,state;
 let last=0,animation;
+let girlSkin=false;
 let playSeconds=0;
 let modUnlocked=false;
 const clockValue=document.getElementById("clockValue");
@@ -140,24 +143,35 @@ function drawPlayer(){
  let x=player.x,y=player.y;
  let run=state==="running"?Math.sin(score/3)*5:0;
 
- // Đầu
+ if(girlSkin){
+  // Bé gái: tóc dài, áo hồng và quần tím
+  rectangle(x+6,y,25,23,"#f1b98c");
+  rectangle(x+3,y-5,29,10,"#3b241c");
+  rectangle(x+2,y+1,8,30,"#3b241c");
+  rectangle(x+26,y+1,8,30,"#3b241c");
+  rectangle(x+25,y+8,3,3,"#111");
+  rectangle(x+5,y+22,27,20,"#ff72b6");
+  rectangle(x-4,y+25+run,11,6,"#f1b98c");
+  rectangle(x+27,y+26-run,12,6,"#f1b98c");
+  rectangle(x+9,y+41,18,11,"#7546b8");
+  rectangle(x+8,y+49,7,12+run,"#7546b8");
+  rectangle(x+23,y+49,7,12-run,"#7546b8");
+  rectangle(x+2,y+58+run,14,5,"#333");
+  rectangle(x+22,y+58-run,14,5,"#333");
+  return;
+ }
+
+ // Bé trai mặc áo đỏ
  rectangle(x+7,y,23,22,"#f1b98c");
- // Tóc
  rectangle(x+5,y-3,25,8,"#30221d");
  rectangle(x+5,y+2,6,10,"#30221d");
- // Mắt
  rectangle(x+23,y+7,3,3,"#111");
- // Áo đỏ
  rectangle(x+5,y+22,27,20,"#e53935");
- // Tay
  rectangle(x-4,y+25+run,11,6,"#f1b98c");
  rectangle(x+27,y+26-run,12,6,"#f1b98c");
- // Quần xanh
  rectangle(x+9,y+41,18,11,"#2455a4");
- // Chân chuyển động
  rectangle(x+8,y+49,7,12+run,"#2455a4");
  rectangle(x+23,y+49,7,12-run,"#2455a4");
- // Giày
  rectangle(x+2,y+58+run,14,5,"#333");
  rectangle(x+22,y+58-run,14,5,"#333");
 }
@@ -347,6 +361,11 @@ function loop(t){
 document.getElementById("start").onclick=start;
 document.getElementById("restart").onclick=start;
 document.getElementById("jump").onclick=jump;
+document.getElementById("skinButton").onclick=()=>{
+ girlSkin=!girlSkin;
+ document.getElementById("skinButton").textContent=girlSkin?"👧 SKIN: BÉ GÁI":"👦 SKIN: BÉ TRAI";
+ draw();
+};
 modButton.onclick=()=>{
  if(!modUnlocked){
   const left=Math.max(0,60-playSeconds);
