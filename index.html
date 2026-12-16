@@ -88,6 +88,7 @@ button:hover{filter:brightness(1.1)}
  <label class="mod-row">🦘 Nhảy cao <input type="checkbox" id="modHighJump"></label>
  <label class="mod-row">💎 Nhân điểm x5 <input type="checkbox" id="modBonus"></label>
  <label class="mod-row">🌵 Xương rồng siêu to <input type="checkbox" id="modBigCactus"></label>
+ <label class="mod-row">🧊 Đóng băng khủng long vô thời hạn <input type="checkbox" id="modFreezeDino"></label>
  <p class="mod-note">Bật/tắt từng chế độ bất cứ lúc nào khi chơi.</p>
 </div>
 
@@ -118,7 +119,7 @@ let nukeActive=false,nukeTimer=0,nukeTriggered=false;
 let freezeTimer=0,freezeCooldown=0,abilityInvincibleTimer=0,invincibleCooldown=0;
 const clockValue=document.getElementById("clockValue");
 const modButton=document.getElementById("modButton");
-const mods={invincible:false,fast:false,highJump:false,bonus:false};
+const mods={invincible:false,fast:false,highJump:false,bonus:false,freezeDino:false};
 
 function reset(){
  player={x:220,y:235,w:30,h:48,vy:0,ground:true};
@@ -205,7 +206,7 @@ function drawPlayer(){
 // Khủng long T-Rex
 function drawDino(){
  let x=35,y=215;
- let wobble=state==="running"?Math.sin(score/4)*3:0;
+ let wobble=state==="running"&&!mods.freezeDino?Math.sin(score/4)*3:0;
 
  // Đuôi
  rectangle(x-12,y+35,25,12,"#268347");
@@ -290,7 +291,7 @@ function draw(){
  }
 
  obstacles.forEach(drawCactus);
- if(!missileActive&&!nukeActive){drawDino();if(freezeTimer>0){ctx.fillStyle="rgba(90,210,255,.45)";ctx.strokeStyle="#d9f7ff";ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(17,207,112,92,18);ctx.fill();ctx.stroke();ctx.font="bold 18px Arial";ctx.fillStyle="#075985";ctx.textAlign="center";ctx.fillText("❄️ ĐÓNG BĂNG",73,198);}}
+ if(!missileActive&&!nukeActive){drawDino();if(freezeTimer>0||mods.freezeDino){ctx.fillStyle="rgba(90,210,255,.45)";ctx.strokeStyle="#d9f7ff";ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(17,207,112,92,18);ctx.fill();ctx.stroke();ctx.font="bold 18px Arial";ctx.fillStyle="#075985";ctx.textAlign="center";ctx.fillText("❄️ ĐÓNG BĂNG VĨNH VIỄN",73,198);}}
  drawPlayer();
  if(hiding){
   rectangle(player.x-20,286,68,44,"#704321");
@@ -419,7 +420,7 @@ function update(dt){
  speed+=0.0015*step;
 
  // Tạo chướng ngại vật
- if(freezeTimer<=0 && Math.random()<0.018*step){
+ if(freezeTimer<=0 && !mods.freezeDino && Math.random()<0.018*step){
   let lastObstacle=obstacles[obstacles.length-1];
   if(!lastObstacle||lastObstacle.x<580){
    const cactusScale=mods.bigCactus?2.2:1;
@@ -431,7 +432,7 @@ function update(dt){
  }
 
  const actualSpeed=speed*(mods.fast?2:1);
- if(freezeTimer<=0)obstacles.forEach(o=>o.x-=actualSpeed*step);
+ if(freezeTimer<=0 && !mods.freezeDino)obstacles.forEach(o=>o.x-=actualSpeed*step);
  obstacles=obstacles.filter(o=>o.x>-60);
 
  clouds.forEach(c=>{
@@ -502,7 +503,7 @@ modButton.onclick=()=>{
  const panel=document.getElementById("modPanel");
  panel.style.display=panel.style.display==="block"?"none":"block";
 };
-for(const [key,id] of Object.entries({invincible:"modInvincible",fast:"modFast",highJump:"modHighJump",bonus:"modBonus",bigCactus:"modBigCactus"})){
+for(const [key,id] of Object.entries({invincible:"modInvincible",fast:"modFast",highJump:"modHighJump",bonus:"modBonus",bigCactus:"modBigCactus",freezeDino:"modFreezeDino"})){
  document.getElementById(id).addEventListener("change",e=>{mods[key]=e.target.checked;});
 }
 
