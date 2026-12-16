@@ -52,7 +52,7 @@ button:hover{filter:brightness(1.1)}
 .mod-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 4px;border-bottom:1px solid #ffffff25;font-weight:bold}
 .mod-row:last-child{border-bottom:0}
 .mod-row input{width:21px;height:21px;accent-color:#39d77c}
-#modButton{background:#a78bfa;color:#24134b}
+#modButton{background:#a78bfa;color:#24134b}\n#explodeButton{display:block;width:100%;margin:12px auto 4px;background:#ef4444;color:white;border:2px solid #fecaca;font-size:16px;}
 .mod-note{font-size:12px;color:#cbd5e1;text-align:center;margin:10px 0 0}
 
 </style>
@@ -89,6 +89,7 @@ button:hover{filter:brightness(1.1)}
  <label class="mod-row">💎 Nhân điểm x5 <input type="checkbox" id="modBonus"></label>
  <label class="mod-row">🌵 Xương rồng siêu to <input type="checkbox" id="modBigCactus"></label>
  <label class="mod-row">🧊 Đóng băng khủng long vô thời hạn <input type="checkbox" id="modFreezeDino"></label>
+ <button id="explodeButton" type="button">💥 NỔ TUNG GAME NGAY!</button>
  <p class="mod-note">Bật/tắt từng chế độ bất cứ lúc nào khi chơi.</p>
 </div>
 
@@ -116,7 +117,7 @@ let modUnlocked=false;
 let missileActive=false,missileTimer=0,missileX=220,missileHit=false;
 let hiding=false,missileTriggered=false;
 let nukeActive=false,nukeTimer=0,nukeTriggered=false;
-let freezeTimer=0,freezeCooldown=0,abilityInvincibleTimer=0,invincibleCooldown=0;
+let freezeTimer=0,freezeCooldown=0,abilityInvincibleTimer=0,invincibleCooldown=0;\nlet explodeTriggered=false,explodeTimer=0;
 const clockValue=document.getElementById("clockValue");
 const modButton=document.getElementById("modButton");
 const mods={invincible:false,fast:false,highJump:false,bonus:false,freezeDino:false};
@@ -329,7 +330,7 @@ function draw(){
   ctx.fillStyle="white";
   ctx.textAlign="center";
   ctx.font="bold 29px Arial";
-  ctx.fillText(state==="ready"?"SẴN SÀNG CHƯA?":"BẠN ĐÃ BỊ BẮT!",475,137);
+  ctx.fillText(state==="ready"?"SẴN SÀNG CHƯA?":(explodeTriggered?"💥 GAME ĐÃ NỔ TUNG!":"BẠN ĐÃ BỊ BẮT!"),475,137);
   ctx.font="18px Arial";
   ctx.fillText(state==="ready"?"Nhấn BẮT ĐẦU để chạy":"Nhấn CHƠI LẠI để thử sức!",475,170);
  }
@@ -474,7 +475,7 @@ document.getElementById("start").onclick=start;
 document.getElementById("restart").onclick=start;
 document.getElementById("jump").onclick=jump;
 document.getElementById("freezeButton").onclick=()=>{if(state!=="running"){message.textContent="Hãy bắt đầu chơi để dùng đóng băng!";return;}if(freezeCooldown>0){message.textContent="🧊 Đóng băng còn hồi "+Math.ceil(freezeCooldown)+" giây!";return;}freezeTimer=1;freezeCooldown=60;message.textContent="❄️ ĐÃ ĐÓNG BĂNG KHỦNG LONG VÀ CHƯỚNG NGẠI 1 GIÂY!";};
-document.getElementById("powerButton").onclick=()=>{if(state!=="running"){message.textContent="Hãy bắt đầu chơi để dùng bất tử!";return;}if(invincibleCooldown>0){message.textContent="🛡️ Bất tử còn hồi "+Math.ceil(invincibleCooldown)+" giây!";return;}abilityInvincibleTimer=2;invincibleCooldown=60;message.textContent="🛡️ BẤT TỬ TRONG 2 GIÂY!";};
+document.getElementById("explodeButton").onclick=()=>{if(state!=="running"){message.textContent="Hãy bắt đầu chơi để làm nổ tung game!";return;}if(!explodeTriggered){explodeTriggered=true;explodeTimer=0;message.textContent="💥 BẠN ĐÃ KÍCH HOẠT NỔ TUNG GAME!";}};\ndocument.getElementById("powerButton").onclick=()=>{if(state!=="running"){message.textContent="Hãy bắt đầu chơi để dùng bất tử!";return;}if(invincibleCooldown>0){message.textContent="🛡️ Bất tử còn hồi "+Math.ceil(invincibleCooldown)+" giây!";return;}abilityInvincibleTimer=2;invincibleCooldown=60;message.textContent="🛡️ BẤT TỬ TRONG 2 GIÂY!";};
 function setHiding(value){
  if(state!=="running"||(!missileActive&&!nukeActive))return;
  hiding=value;
