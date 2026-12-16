@@ -32,6 +32,8 @@ button{
  font-size:16px;font-weight:bold;cursor:pointer;
 }
 button:hover{filter:brightness(1.1)}
+#hideButton{background:#38bdf8;color:#082f49}
+#hideButton.active{background:#facc15;color:#422006}
 #unlockClock{max-width:950px;margin:12px auto;padding:12px;border:2px solid #76f5a5;border-radius:14px;background:#10253b;color:#fff;font-weight:bold;font-size:18px}
 #clockValue{color:#ffcf5a;font-size:24px;font-variant-numeric:tabular-nums}
 #modButton:not(.unlocked){background:#64748b;color:#fff;cursor:pointer}
@@ -64,10 +66,11 @@ button:hover{filter:brightness(1.1)}
  </div>
 </div>
 
-<div id="unlockClock">⏳ Chơi đủ 5 phút để mở MENU MOD: <span id="clockValue">05:00</span></div>
+<div id="unlockClock">⏳ Chơi đủ 20 phút để mở MENU MOD: <span id="clockValue">20:00</span></div>
 <div id="message">Sẵn sàng chạy trốn chưa?</div>
 <button id="start">▶ BẮT ĐẦU</button>
 <button id="jump">⬆ NHẢY</button>
+<button id="hideButton">⬇ NÚP DƯỚI ĐẤT</button>
 <button id="skinButton">👦 SKIN: BÉ TRAI</button>
 <button id="restart">↻ CHƠI LẠI</button>
 <button id="modButton">🔒 MENU MOD (ĐANG KHÓA)</button>
@@ -81,8 +84,8 @@ button:hover{filter:brightness(1.1)}
 </div>
 
 <p class="help">
- SPACE hoặc ↑ để nhảy · Điện thoại: chạm nút NHẢY<br>
- Né xương rồng và chạy thật lâu để lập kỷ lục!
+ SPACE hoặc ↑ để nhảy · ↓ hoặc nút NÚP để trốn tên lửa<br>
+Đạt 1.000 điểm: khủng long biến mất, tên lửa xuất hiện! Hãy núp trong 2 giây!
 </p>
 
 <script>
@@ -101,12 +104,16 @@ let last=0,animation;
 let girlSkin=false;
 let playSeconds=0;
 let modUnlocked=false;
+let missileActive=false,missileTimer=0,missileX=220,missileHit=false;
+let hiding=false,missileTriggered=false;
 const clockValue=document.getElementById("clockValue");
 const modButton=document.getElementById("modButton");
 const mods={invincible:false,fast:false,highJump:false,bonus:false};
 
 function reset(){
  player={x:220,y:235,w:30,h:48,vy:0,ground:true};
+ missileActive=false;missileTimer=0;missileHit=false;hiding=false;missileTriggered=false;
+ document.getElementById("hideButton").classList.remove("active");
  obstacles=[];
  clouds=[
  {x:100,y:55},{x:420,y:85},{x:760,y:48}
@@ -262,8 +269,21 @@ function draw(){
  }
 
  obstacles.forEach(drawCactus);
- drawDino();
+ if(!missileActive)drawDino();
  drawPlayer();
+ if(missileActive){
+  // Tên lửa lao xuống vị trí người chơi
+  const progress=Math.min(1,missileTimer/2);
+  const rocketY=-75+progress*340;
+  ctx.save();ctx.translate(missileX,rocketY);ctx.rotate(Math.PI/2);
+  rectangle(-25,-9,48,18,"#dc2626");
+  ctx.fillStyle="#f8fafc";ctx.beginPath();ctx.moveTo(23,-9);ctx.lineTo(42,0);ctx.lineTo(23,9);ctx.fill();
+  ctx.fillStyle="#f97316";ctx.beginPath();ctx.moveTo(-25,-7);ctx.lineTo(-43,0);ctx.lineTo(-25,7);ctx.fill();ctx.restore();
+  ctx.fillStyle="#991b1b";ctx.font="bold 22px Arial";ctx.textAlign="center";
+  ctx.fillText("🚨 TÊN LỬA! NHẤN ↓ ĐỂ NÚP!",475,45);
+  ctx.font="bold 18px Arial";ctx.fillText("Còn "+Math.max(0,2-missileTimer).toFixed(1)+" giây",475,72);
+  if(hiding){ctx.fillStyle="#075985";ctx.font="bold 18px Arial";ctx.fillText("BẠN ĐANG NÚP AN TOÀN!",475,105);}
+ }
 
  if(state==="ready"||state==="over"){
   ctx.fillStyle="rgba(10,30,45,.75)";
@@ -283,7 +303,7 @@ function update(dt){
  let step=Math.min(dt/16.67,2);
  if(!modUnlocked){
   playSeconds+=dt/1000;
-  const left=Math.max(0,300-playSeconds);
+  const left=Math.max(0,1200-playSeconds);
   const mm=String(Math.floor(left/60)).padStart(2,"0");
   const ss=String(Math.floor(left%60)).padStart(2,"0");
   clockValue.textContent=mm+":"+ss;
@@ -291,16 +311,38 @@ function update(dt){
    modUnlocked=true;
    modButton.classList.add("unlocked");
    modButton.textContent="🛠️ MENU MOD (ĐÃ MỞ)";
-   document.getElementById("unlockClock").innerHTML="🎉 Bạn đã chơi đủ 5 phút! MENU MOD đã được mở khóa.";
+   document.getElementById("unlockClock").innerHTML="🎉 Bạn đã chơi đủ 20 phút! MENU MOD đã được mở khóa.";
    message.textContent="🎉 MỞ KHÓA MENU MOD THÀNH CÔNG!";
   }
  }
 
+ // Sự kiện tên lửa bắt đầu khi đạt 1.000 điểm
+ if(!missileTriggered && score>=1000){
+  missileTriggered=true;missileActive=true;missileTimer=0;missileHit=false;missileX=player.x+15;
+  hiding=false;document.getElementById("hideButton").classList.remove("active");
+  message.textContent="🚨 TÊN LỬA ĐANG LAO XUỐNG! NHẤN ↓ ĐỂ NÚP TRONG 2 GIÂY!";
+ }
+ if(missileActive){
+  missileTimer+=dt/1000;
+  if(missileTimer>=2 && !missileHit){
+   missileHit=true;
+   if(!hiding && !mods.invincible){
+    state="over";message.textContent="💥 Tên lửa đã bắn trúng bạn!";
+    if(Math.floor(score)>best){best=Math.floor(score);localStorage.setItem("chaseBest",best);bestEl.textContent=best;}
+   }else{
+    missileActive=false;hiding=false;
+    document.getElementById("hideButton").classList.remove("active");
+    message.textContent="✅ Bạn đã trốn thoát tên lửa! Khủng long quay lại!";
+   }
+  }
+  if(missileActive)return;
+ }
  // Người chạy
- player.vy+=0.75*step;
+ if(!hiding)player.vy+=0.75*step;
+ else player.vy=0;
  player.y+=player.vy*step;
 
- if(player.y>=235){
+ if(!hiding && player.y>=235){
   player.y=235;
   player.vy=0;
   player.ground=true;
@@ -361,6 +403,14 @@ function loop(t){
 document.getElementById("start").onclick=start;
 document.getElementById("restart").onclick=start;
 document.getElementById("jump").onclick=jump;
+function setHiding(value){
+ if(state!=="running"||!missileActive)return;
+ hiding=value;
+ document.getElementById("hideButton").classList.toggle("active",hiding);
+}
+const hideButton=document.getElementById("hideButton");
+hideButton.addEventListener("pointerdown",()=>setHiding(true));
+["pointerup","pointerleave","pointercancel"].forEach(ev=>hideButton.addEventListener(ev,()=>setHiding(false)));
 document.getElementById("skinButton").onclick=()=>{
  girlSkin=!girlSkin;
  document.getElementById("skinButton").textContent=girlSkin?"👧 SKIN: BÉ GÁI":"👦 SKIN: BÉ TRAI";
@@ -368,9 +418,9 @@ document.getElementById("skinButton").onclick=()=>{
 };
 modButton.onclick=()=>{
  if(!modUnlocked){
-  const left=Math.max(0,300-playSeconds);
+  const left=Math.max(0,1200-playSeconds);
   const sec=Math.ceil(left);
-  alert("🔒 MENU MOD ĐANG KHÓA!\nBạn cần chơi đủ 5 phút nữa mới mở được.\nCòn "+sec+" giây.");
+  alert("🔒 MENU MOD ĐANG KHÓA!\nBạn cần chơi đủ 20 phút mới mở được.\nCòn "+sec+" giây.");
   return;
  }
  const panel=document.getElementById("modPanel");
@@ -385,7 +435,11 @@ document.addEventListener("keydown",e=>{
   e.preventDefault();
   jump();
  }
+ if(e.code==="ArrowDown"){
+  e.preventDefault();setHiding(true);
+ }
 });
+document.addEventListener("keyup",e=>{if(e.code==="ArrowDown")setHiding(false);});
 
 canvas.addEventListener("pointerdown",jump);
 
