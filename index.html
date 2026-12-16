@@ -71,6 +71,8 @@ button:hover{filter:brightness(1.1)}
 <button id="start">▶ BẮT ĐẦU</button>
 <button id="jump">⬆ NHẢY</button>
 <button id="hideButton">🕳️ NÚP XUỐNG HẦM (CHẠM 1 LẦN)</button>
+<button id="freezeButton">🧊 ĐÓNG BĂNG KHỦNG LONG (60s)</button>
+<button id="powerButton">🛡️ BẤT TỬ 2 GIÂY (60s)</button>
 <button id="skinButton">👦 SKIN: BÉ TRAI</button>
 <button id="restart">↻ CHƠI LẠI</button>
 <button id="modButton">🔒 MENU MOD (ĐANG KHÓA)</button>
@@ -108,6 +110,7 @@ let modUnlocked=false;
 let missileActive=false,missileTimer=0,missileX=220,missileHit=false;
 let hiding=false,missileTriggered=false;
 let nukeActive=false,nukeTimer=0,nukeTriggered=false;
+let freezeTimer=0,freezeCooldown=0,abilityInvincibleTimer=0,invincibleCooldown=0;
 const clockValue=document.getElementById("clockValue");
 const modButton=document.getElementById("modButton");
 const mods={invincible:false,fast:false,highJump:false,bonus:false};
@@ -282,7 +285,7 @@ function draw(){
  }
 
  obstacles.forEach(drawCactus);
- if(!missileActive&&!nukeActive)drawDino();
+ if(!missileActive&&!nukeActive){drawDino();if(freezeTimer>0){ctx.fillStyle="rgba(90,210,255,.45)";ctx.strokeStyle="#d9f7ff";ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(17,207,112,92,18);ctx.fill();ctx.stroke();ctx.font="bold 18px Arial";ctx.fillStyle="#075985";ctx.textAlign="center";ctx.fillText("❄️ ĐÓNG BĂNG",73,198);}}
  drawPlayer();
  if(hiding){
   rectangle(player.x-20,286,68,44,"#704321");
@@ -330,6 +333,12 @@ function update(dt){
  if(state!=="running")return;
 
  let step=Math.min(dt/16.67,2);
+ freezeTimer=Math.max(0,freezeTimer-dt/1000);
+ abilityInvincibleTimer=Math.max(0,abilityInvincibleTimer-dt/1000);
+ freezeCooldown=Math.max(0,freezeCooldown-dt/1000);
+ invincibleCooldown=Math.max(0,invincibleCooldown-dt/1000);
+ document.getElementById("freezeButton").textContent=freezeCooldown>0?"🧊 ĐÓNG BĂNG ("+Math.ceil(freezeCooldown)+"s)":"🧊 ĐÓNG BĂNG KHỦNG LONG";
+ document.getElementById("powerButton").textContent=invincibleCooldown>0?"🛡️ BẤT TỬ ("+Math.ceil(invincibleCooldown)+"s)":"🛡️ BẤT TỬ 2 GIÂY";
  if(!modUnlocked){
   playSeconds+=dt/1000;
   const left=Math.max(0,60-playSeconds);
@@ -356,7 +365,7 @@ function update(dt){
   nukeTimer+=dt/1000;
   if(nukeTimer>=1){
    nukeActive=false;
-   if(!hiding&&!mods.invincible){
+   if(!hiding&&!mods.invincible&&abilityInvincibleTimer<=0){
     state="over";message.textContent="☢️ Bom hạt nhân phát nổ! Bạn không kịp trốn!";
     if(Math.floor(score)>best){best=Math.floor(score);localStorage.setItem("chaseBest",best);bestEl.textContent=best;}
    }else{
@@ -378,7 +387,7 @@ function update(dt){
   missileTimer+=dt/1000;
   if(missileTimer>=2 && !missileHit){
    missileHit=true;
-   if(!hiding && !mods.invincible){
+   if(!hiding && !mods.invincible&&abilityInvincibleTimer<=0){
     state="over";message.textContent="💥 Tên lửa đã bắn trúng bạn!";
     if(Math.floor(score)>best){best=Math.floor(score);localStorage.setItem("chaseBest",best);bestEl.textContent=best;}
    }else{
@@ -405,7 +414,7 @@ function update(dt){
  speed+=0.0015*step;
 
  // Tạo chướng ngại vật
- if(Math.random()<0.018*step){
+ if(freezeTimer<=0 && Math.random()<0.018*step){
   let lastObstacle=obstacles[obstacles.length-1];
   if(!lastObstacle||lastObstacle.x<580){
    const cactusScale=mods.bigCactus?2.2:1;
@@ -417,7 +426,7 @@ function update(dt){
  }
 
  const actualSpeed=speed*(mods.fast?2:1);
- obstacles.forEach(o=>o.x-=actualSpeed*step);
+ if(freezeTimer<=0)obstacles.forEach(o=>o.x-=actualSpeed*step);
  obstacles=obstacles.filter(o=>o.x>-60);
 
  clouds.forEach(c=>{
@@ -427,7 +436,7 @@ function update(dt){
 
  // Va chạm
  for(const o of obstacles){
-  if(!mods.invincible&&player.x+30>o.x+4&&
+  if(!mods.invincible&&abilityInvincibleTimer<=0&&player.x+30>o.x+4&&
      player.x+5<o.x+o.w-4&&
      player.y+61>o.y+5&&
      player.y<o.y+o.h){
@@ -458,6 +467,8 @@ function loop(t){
 document.getElementById("start").onclick=start;
 document.getElementById("restart").onclick=start;
 document.getElementById("jump").onclick=jump;
+document.getElementById("freezeButton").onclick=()=>{if(state!=="running"){message.textContent="Hãy bắt đầu chơi để dùng đóng băng!";return;}if(freezeCooldown>0){message.textContent="🧊 Đóng băng còn hồi "+Math.ceil(freezeCooldown)+" giây!";return;}freezeTimer=1;freezeCooldown=60;message.textContent="❄️ ĐÃ ĐÓNG BĂNG KHỦNG LONG VÀ CHƯỚNG NGẠI 1 GIÂY!";};
+document.getElementById("powerButton").onclick=()=>{if(state!=="running"){message.textContent="Hãy bắt đầu chơi để dùng bất tử!";return;}if(invincibleCooldown>0){message.textContent="🛡️ Bất tử còn hồi "+Math.ceil(invincibleCooldown)+" giây!";return;}abilityInvincibleTimer=2;invincibleCooldown=60;message.textContent="🛡️ BẤT TỬ TRONG 2 GIÂY!";};
 function setHiding(value){
  if(state!=="running"||(!missileActive&&!nukeActive))return;
  hiding=value;
