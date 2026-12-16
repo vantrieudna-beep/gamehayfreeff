@@ -64,7 +64,7 @@ button:hover{filter:brightness(1.1)}
  </div>
 </div>
 
-<div id="unlockClock">⏳ Chơi đủ 1 phút để mở MENU MOD: <span id="clockValue">01:00</span></div>
+<div id="unlockClock">⏳ Chơi đủ 5 phút để mở MENU MOD: <span id="clockValue">05:00</span></div>
 <div id="message">Sẵn sàng chạy trốn chưa?</div>
 <button id="start">▶ BẮT ĐẦU</button>
 <button id="jump">⬆ NHẢY</button>
@@ -283,7 +283,7 @@ function update(dt){
  let step=Math.min(dt/16.67,2);
  if(!modUnlocked){
   playSeconds+=dt/1000;
-  const left=Math.max(0,60-playSeconds);
+  const left=Math.max(0,300-playSeconds);
   const mm=String(Math.floor(left/60)).padStart(2,"0");
   const ss=String(Math.floor(left%60)).padStart(2,"0");
   clockValue.textContent=mm+":"+ss;
@@ -291,7 +291,7 @@ function update(dt){
    modUnlocked=true;
    modButton.classList.add("unlocked");
    modButton.textContent="🛠️ MENU MOD (ĐÃ MỞ)";
-   document.getElementById("unlockClock").innerHTML="🎉 Bạn đã chơi đủ 1 phút! MENU MOD đã được mở khóa.";
+   document.getElementById("unlockClock").innerHTML="🎉 Bạn đã chơi đủ 5 phút! MENU MOD đã được mở khóa.";
    message.textContent="🎉 MỞ KHÓA MENU MOD THÀNH CÔNG!";
   }
  }
@@ -370,7 +370,7 @@ modButton.onclick=()=>{
  if(!modUnlocked){
   const left=Math.max(0,60-playSeconds);
   const sec=Math.ceil(left);
-  alert("🔒 MENU MOD ĐANG KHÓA!\nBạn cần chơi đủ 1 phút nữa mới mở được.\nCòn "+sec+" giây.");
+  alert("🔒 MENU MOD ĐANG KHÓA!\nBạn cần chơi đủ 5 phút nữa mới mở được.\nCòn "+sec+" giây.");
   return;
  }
  const panel=document.getElementById("modPanel");
