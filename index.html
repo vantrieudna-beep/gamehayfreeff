@@ -147,7 +147,7 @@ function rectangle(x,y,w,h,color){
 
 // Người đang chạy
 function drawPlayer(){
- let x=player.x,y=player.y;
+ let x=player.x,y=player.y+(hiding?45:0);
  let run=state==="running"?Math.sin(score/3)*5:0;
 
  if(girlSkin){
@@ -271,6 +271,7 @@ function draw(){
  obstacles.forEach(drawCactus);
  if(!missileActive)drawDino();
  drawPlayer();
+ if(hiding){rectangle(0,290,950,40,"#d6ae72");rectangle(0,290,950,5,"#87633c");}
  if(missileActive){
   // Tên lửa lao xuống vị trí người chơi
   const progress=Math.min(1,missileTimer/2);
