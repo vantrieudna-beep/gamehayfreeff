@@ -147,6 +147,16 @@ function start(){
 }
 
 function jump(){
+ if(explodeTriggered){
+  const p=Math.min(1,explodeTimer/1.8);
+  ctx.fillStyle="rgba(255,90,0,"+(0.25+0.55*Math.abs(Math.sin(p*18)))+")";
+  ctx.fillRect(0,0,950,330);
+  ctx.beginPath();ctx.arc(475,165,25+p*430,0,Math.PI*2);
+  ctx.strokeStyle="#ffef9c";ctx.lineWidth=12;ctx.stroke();
+  ctx.fillStyle="#7f1d1d";ctx.textAlign="center";ctx.font="bold 42px Arial";
+  ctx.fillText("💥 BOOM!!!",475,155);
+  ctx.font="bold 25px Arial";ctx.fillText("GAME ĐÃ NỔ TUNG!",475,198);
+ }
  if(state==="ready"||state==="over"){
   start();return;
  }
@@ -341,6 +351,15 @@ function draw(){
 function update(dt){
  if(state!=="running")return;
 
+ if(explodeTriggered){
+  explodeTimer+=dt/1000;
+  if(explodeTimer>=1.8){
+   state="over";
+   message.textContent="💥 GAME ĐÃ NỔ TUNG!";
+   if(Math.floor(score)>best){best=Math.floor(score);localStorage.setItem("chaseBest",best);bestEl.textContent=best;}
+  }
+  return;
+ }
  let step=Math.min(dt/16.67,2);
  freezeTimer=Math.max(0,freezeTimer-dt/1000);
  abilityInvincibleTimer=Math.max(0,abilityInvincibleTimer-dt/1000);
@@ -461,6 +480,10 @@ function update(dt){
  }
 
  score+=step*(mods.bonus?5:1);
+ if(score>=100000&&!explodeTriggered){
+  explodeTriggered=true;explodeTimer=0;
+  message.textContent="💥 ĐẠT 100.000 ĐIỂM! GAME SẮP NỔ TUNG!";
+ }
  scoreEl.textContent=Math.floor(score);
  speedEl.textContent=(speed/5).toFixed(1);
 }
