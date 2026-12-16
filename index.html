@@ -72,7 +72,7 @@ button:hover{filter:brightness(1.1)}
  </div>
 </div>
 
-<div id="unlockClock">⏳ Chơi đủ 1 phút để mở MENU MOD: <span id="clockValue">01:00</span></div>
+<div id="unlockClock">🎉 MENU MOD đã được mở khóa! Thời gian chờ: 00:00</div>
 <div id="message">Sẵn sàng chạy trốn chưa?</div>
 <button id="start">▶ BẮT ĐẦU</button>
 <button id="jump">⬆ NHẢY</button>
@@ -81,7 +81,7 @@ button:hover{filter:brightness(1.1)}
 <button id="powerButton">🛡️ BẤT TỬ 2 GIÂY (60s)</button>
 <button id="skinButton">👦 SKIN: BÉ TRAI</button>
 <button id="restart">↻ CHƠI LẠI</button>
-<button id="modButton">🔒 MENU MOD (ĐANG KHÓA)</button>
+<button id="modButton" class="unlocked">🛠️ MENU MOD (ĐÃ MỞ)</button>
 <div id="modPanel">
  <h2>⚡ MENU MOD</h2>
  <label class="mod-row">🛡️ Bất tử <input type="checkbox" id="modInvincible"></label>
@@ -113,8 +113,8 @@ bestEl.textContent=best;
 let player,obstacles,clouds,score,speed,state;
 let last=0,animation;
 let girlSkin=false;
-let playSeconds=0;
-let modUnlocked=false;
+let playSeconds=60;
+let modUnlocked=true;
 let missileActive=false,missileTimer=0,missileX=220,missileHit=false;
 let hiding=false,missileTriggered=false;
 let nukeActive=false,nukeTimer=0,nukeTriggered=false;
