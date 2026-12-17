@@ -143,10 +143,16 @@ button:hover{filter:brightness(1.1)}
  <div class="shooter-box">
   <canvas id="shooterCanvas" width="900" height="520"></canvas>
   <div class="shooter-stats">
-   <span>⭐ Điểm: <b id="shooterScore">0</b></span>
-   <span>❤️ Máu: <b id="shooterHp">5</b></span>
+   <span>⭐ Điểm: <b id="shooterScore">0</b></span><span>❤️ Máu: <b id="shooterHp">5</b></span>
+   <span>🏅 Cấp: <b id="shooterLevel">1</b></span><span>🔫 Súng: <b id="shooterWeaponName">Súng lục</b></span>
    <span>🏆 Kỷ lục: <b id="shooterBest">0</b></span>
   </div>
+ </div>
+ <div class="shooter-controls" style="margin:12px auto">
+  <label>👕 Skin nhân vật: <select id="heroSkin" style="padding:10px;border-radius:9px;font-weight:bold">
+   <option value="blue">Chiến binh xanh</option><option value="red">Chiến binh đỏ</option><option value="gold">Hoàng kim</option><option value="pink">Hồng dễ thương</option><option value="green">Đặc nhiệm xanh lá</option><option value="purple">Tím huyền bí</option></select></label>
+  <label>🎨 Skin súng: <select id="gunSkin" style="padding:10px;border-radius:9px;font-weight:bold">
+   <option value="yellow">Vàng</option><option value="cyan">Tia chớp xanh</option><option value="pink">Hồng</option><option value="purple">Tím plasma</option><option value="green">Độc xanh</option><option value="rainbow">Cầu vồng</option></select></label>
  </div>
  <div id="shooterMessage">Nhấn BẮT ĐẦU để vào trận!</div>
  <div class="shooter-controls">
@@ -155,7 +161,7 @@ button:hover{filter:brightness(1.1)}
   <button id="shooterUp">⬆</button><button id="shooterLeft">⬅</button><button id="shooterDown">⬇</button><button id="shooterRight">➡</button>
   <button id="shooterFire" style="background:#fb7185;color:#450a0a">🔥 BẮN</button>
  </div>
- <p class="help">Máy tính: WASD hoặc phím mũi tên để di chuyển, rê chuột để ngắm và nhấn chuột để bắn.<br>Điện thoại: dùng các nút mũi tên và nút BẮN. Game chạy ngay trên trình duyệt, không cần kết nối mạng.</p>
+ <p class="help">Máy tính: WASD hoặc phím mũi tên để di chuyển, rê và giữ chuột để bắn.<br>Điện thoại: dùng các nút mũi tên và giữ nút BẮN. Hạ 5 quái vật sẽ lên 1 cấp và tự đổi súng. Mỗi súng có kiểu đạn và tốc độ bắn riêng. Chơi offline!</p>
 </section>
 <script>
 const canvas=document.getElementById("game");
@@ -624,17 +630,24 @@ const shScore=document.getElementById("shooterScore"), shHp=document.getElementB
 const shBestEl=document.getElementById("shooterBest"), shMsg=document.getElementById("shooterMessage");
 let shBest=Number(localStorage.getItem("shooterBest")||0);shBestEl.textContent=shBest;
 let shooterStarted=false,shRunning=false,shOver=false,shScoreVal=0,shHpVal=5,shLast=0,shSpawn=0,shFire=0;
+let shLevel=1,shKills=0,fireHeld=false,mouseHeld=false,weaponIndex=0,heroSkin="blue",gunSkin="yellow";
+const weapons=[{name:"Súng lục",rate:13,speed:9,damage:1,pellets:1},{name:"Tiểu liên",rate:6,speed:10,damage:1,pellets:1},{name:"Shotgun",rate:19,speed:8,damage:1,pellets:5},{name:"Súng laser",rate:4,speed:14,damage:2,pellets:1},{name:"Súng plasma",rate:8,speed:11,damage:2,pellets:3},{name:"Minigun",rate:2.5,speed:12,damage:1,pellets:1}];
+const heroColors={blue:"#38bdf8",red:"#fb7185",gold:"#facc15",pink:"#f0abfc",green:"#4ade80",purple:"#c4b5fd"};
+const gunColors={yellow:"#fde047",cyan:"#22d3ee",pink:"#f472b6",purple:"#a78bfa",green:"#86efac",rainbow:"#fb7185"};
 let hero={x:450,y:260,r:17,speed:4.3},foes=[],shots=[],enemyShots=[];
 let aim={x:700,y:260},keys={},touchMove={x:0,y:0};
 function resetShooter(){
  hero={x:450,y:260,r:17,speed:4.3};foes=[];shots=[];enemyShots=[];
  shScoreVal=0;shHpVal=5;shSpawn=0;shFire=0;shOver=false;shRunning=true;shooterStarted=true;shLast=0;
- shScore.textContent="0";shHp.textContent="5";shMsg.textContent="Quái vật đang tới! Sống sót nhé!";
+ shLevel=1;shKills=0;weaponIndex=0;foes=[];shots=[];enemyShots=[];
+ shScore.textContent="0";shHp.textContent="5";shMsg.textContent="Hạ 5 quái vật để lên cấp và đổi súng!";
+ updateShooterLevel();
 }
+function updateShooterLevel(){document.getElementById("shooterLevel").textContent=shLevel;document.getElementById("shooterWeaponName").textContent=weapons[weaponIndex].name;}
 function shoot(){
  if(!shRunning)return;
- const dx=aim.x-hero.x,dy=aim.y-hero.y,len=Math.hypot(dx,dy)||1;
- shots.push({x:hero.x,y:hero.y,vx:dx/len*9,vy:dy/len*9,r:5});
+ const w=weapons[weaponIndex],base=Math.atan2(aim.y-hero.y,aim.x-hero.x);
+ for(let i=0;i<w.pellets;i++){const ang=base+(i-(w.pellets-1)/2)*0.13;shots.push({x:hero.x,y:hero.y,vx:Math.cos(ang)*w.speed,vy:Math.sin(ang)*w.speed,r:5,damage:w.damage});}
 }
 function drawShooter(){
  sx.clearRect(0,0,900,520);
@@ -642,9 +655,10 @@ function drawShooter(){
  sx.strokeStyle="#1e3552";sx.lineWidth=1;
  for(let x=0;x<900;x+=40){sx.beginPath();sx.moveTo(x,0);sx.lineTo(x,520);sx.stroke();}
  for(let y=0;y<520;y+=40){sx.beginPath();sx.moveTo(0,y);sx.lineTo(900,y);sx.stroke();}
- sx.fillStyle="#38bdf8";sx.beginPath();sx.arc(hero.x,hero.y,hero.r,0,Math.PI*2);sx.fill();
+ sx.fillStyle=heroColors[heroSkin];sx.beginPath();sx.arc(hero.x,hero.y,hero.r,0,Math.PI*2);sx.fill();
  const ang=Math.atan2(aim.y-hero.y,aim.x-hero.x);
- sx.strokeStyle="#e0f2fe";sx.lineWidth=7;sx.beginPath();sx.moveTo(hero.x,hero.y);sx.lineTo(hero.x+Math.cos(ang)*28,hero.y+Math.sin(ang)*28);sx.stroke();
+ sx.strokeStyle=gunColors[gunSkin];sx.lineWidth=weaponIndex===5?11:weaponIndex===2?9:7;sx.beginPath();sx.moveTo(hero.x,hero.y);sx.lineTo(hero.x+Math.cos(ang)*30,hero.y+Math.sin(ang)*30);sx.stroke();
+ sx.fillStyle="#fff";sx.font="12px Arial";sx.textAlign="center";sx.fillText("LV "+shLevel,hero.x,hero.y-25);
  foes.forEach(e=>{sx.fillStyle=e.color;sx.beginPath();sx.arc(e.x,e.y,e.r,0,Math.PI*2);sx.fill();sx.fillStyle="#fff";sx.beginPath();sx.arc(e.x-5,e.y-3,3,0,Math.PI*2);sx.arc(e.x+5,e.y-3,3,0,Math.PI*2);sx.fill();});
  shots.forEach(b=>{sx.fillStyle="#fde047";sx.beginPath();sx.arc(b.x,b.y,b.r,0,Math.PI*2);sx.fill();});
  enemyShots.forEach(b=>{sx.fillStyle="#fb7185";sx.beginPath();sx.arc(b.x,b.y,b.r,0,Math.PI*2);sx.fill();});
@@ -663,11 +677,12 @@ function shooterLoop(t){
  const ml=Math.hypot(mx,my)||1;hero.x=Math.max(20,Math.min(880,hero.x+mx/ml*hero.speed*dt));hero.y=Math.max(20,Math.min(500,hero.y+my/ml*hero.speed*dt));
  shSpawn+=dt;shFire-=dt;
  if(shSpawn>Math.max(18,55-shScoreVal*.08)){shSpawn=0;let side=Math.floor(Math.random()*4),x=side===0?0:side===1?900:Math.random()*900,y=side===2?0:side===3?520:Math.random()*520;foes.push({x,y,r:14+Math.random()*7,speed:1.0+Math.random()*.5+shScoreVal*.002,color:["#a3e635","#f97316","#c084fc"][Math.floor(Math.random()*3)]});}
- if(keys[" "]&&shFire<=0){shoot();shFire=9;}
+ const activeWeapon=weapons[weaponIndex];
+ if((keys[" "]||fireHeld||mouseHeld)&&shFire<=0){shoot();shFire=activeWeapon.rate;}
  foes.forEach(e=>{const dx=hero.x-e.x,dy=hero.y-e.y,l=Math.hypot(dx,dy)||1;e.x+=dx/l*e.speed*dt;e.y+=dy/l*e.speed*dt;if(l<hero.r+e.r){e.dead=true;shHpVal--;shHp.textContent=shHpVal;}});
  shots.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;});
  enemyShots.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;});
- for(const b of shots)for(const e of foes){if(!e.dead&&Math.hypot(b.x-e.x,b.y-e.y)<e.r+b.r){e.dead=true;b.dead=true;shScoreVal+=10;shScore.textContent=shScoreVal;}}
+ for(const b of shots)for(const e of foes){if(!e.dead&&Math.hypot(b.x-e.x,b.y-e.y)<e.r+b.r){e.hp=(e.hp??1)-b.damage;b.dead=true;if(e.hp<=0){e.dead=true;shScoreVal+=10;shKills++;shScore.textContent=shScoreVal;if(shKills%5===0){shLevel++;weaponIndex=(weaponIndex+1)%weapons.length;updateShooterLevel();shMsg.textContent="🎉 LÊN CẤP "+shLevel+"! Mở khóa "+weapons[weaponIndex].name+"!";}}}}
  for(const b of enemyShots){if(Math.hypot(b.x-hero.x,b.y-hero.y)<b.r+hero.r){b.dead=true;shHpVal--;shHp.textContent=shHpVal;}}
  foes=foes.filter(e=>!e.dead);shots=shots.filter(b=>!b.dead&&b.x>-10&&b.x<910&&b.y>-10&&b.y<530);enemyShots=enemyShots.filter(b=>!b.dead&&b.x>-10&&b.x<910&&b.y>-10&&b.y<530);
  if(shHpVal<=0){endShooter();return;}
@@ -676,10 +691,15 @@ function shooterLoop(t){
 document.getElementById("shooterStart").onclick=()=>{if(!shRunning){resetShooter();requestAnimationFrame(shooterLoop);}};
 document.getElementById("shooterRestart").onclick=()=>{resetShooter();requestAnimationFrame(shooterLoop);};
 sc.addEventListener("pointermove",e=>{const r=sc.getBoundingClientRect();aim={x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*520/r.height};});
-sc.addEventListener("pointerdown",e=>{const r=sc.getBoundingClientRect();aim={x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*520/r.height};shoot();});
+sc.addEventListener("pointerdown",e=>{const r=sc.getBoundingClientRect();aim={x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*520/r.height};mouseHeld=true;shoot();});
+sc.addEventListener("pointerup",()=>{mouseHeld=false;});sc.addEventListener("pointerleave",()=>{mouseHeld=false;});
 document.addEventListener("keydown",e=>{keys[e.key]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();});
 document.addEventListener("keyup",e=>{keys[e.key]=false;});
-document.getElementById("shooterFire").onpointerdown=()=>{shoot();};
+const fireButton=document.getElementById("shooterFire");
+fireButton.onpointerdown=e=>{e.preventDefault();fireHeld=true;shoot();};
+fireButton.onpointerup=fireButton.onpointerleave=fireButton.onpointercancel=()=>{fireHeld=false;};
+document.getElementById("heroSkin").onchange=e=>{heroSkin=e.target.value;drawShooter();};
+document.getElementById("gunSkin").onchange=e=>{gunSkin=e.target.value;drawShooter();};
 for(const [id,axis,dir] of [["shooterUp","y",-1],["shooterDown","y",1],["shooterLeft","x",-1],["shooterRight","x",1]]){
  const b=document.getElementById(id);b.onpointerdown=e=>{e.preventDefault();touchMove[axis]=dir;};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{touchMove[axis]=0;};
 }
