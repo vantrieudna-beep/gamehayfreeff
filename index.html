@@ -150,9 +150,9 @@ button:hover{filter:brightness(1.1)}
  </div>
  <div class="shooter-controls" style="margin:12px auto">
   <label>👕 Skin nhân vật: <select id="heroSkin" style="padding:10px;border-radius:9px;font-weight:bold">
-   <option value="blue">Chiến binh xanh</option><option value="red">Chiến binh đỏ</option><option value="gold">Hoàng kim</option><option value="pink">Hồng dễ thương</option><option value="green">Đặc nhiệm xanh lá</option><option value="purple">Tím huyền bí</option></select></label>
+   <option value="blue">Chiến binh xanh</option><option value="red">Chiến binh đỏ</option><option value="gold">Hoàng kim</option><option value="pink">Hồng dễ thương</option><option value="green">Đặc nhiệm xanh lá</option><option value="purple">Tím huyền bí</option><option value="orange">Cam lửa</option><option value="ice">Băng giá</option><option value="black">Bóng đêm</option><option value="white">Thiên thần</option><option value="silver">Bạc thép</option><option value="lime">Lục neon</option><option value="crimson">Đỏ ruby</option><option value="ocean">Đại dương</option><option value="violet">Tím điện</option><option value="copper">Đồng cổ</option><option value="mint">Bạc hà</option><option value="sunset">Hoàng hôn</option><option value="cyber">Cyber neon</option><option value="lava">Dung nham</option></select></label>
   <label>🎨 Skin súng: <select id="gunSkin" style="padding:10px;border-radius:9px;font-weight:bold">
-   <option value="yellow">Vàng</option><option value="cyan">Tia chớp xanh</option><option value="pink">Hồng</option><option value="purple">Tím plasma</option><option value="green">Độc xanh</option><option value="rainbow">Cầu vồng</option></select></label>
+   <option value="yellow">Vàng</option><option value="cyan">Tia chớp xanh</option><option value="pink">Hồng</option><option value="purple">Tím plasma</option><option value="green">Độc xanh</option><option value="rainbow">Cầu vồng</option><option value="red">Đỏ chiến</option><option value="blue">Xanh băng</option><option value="orange">Cam lửa</option><option value="white">Bạch kim</option><option value="black">Bóng đêm</option><option value="gold">Vàng hoàng kim</option><option value="silver">Bạc sáng</option><option value="lime">Neon chanh</option><option value="ice">Băng tuyết</option><option value="lava">Dung nham</option><option value="toxic">Độc tố</option><option value="galaxy">Thiên hà</option><option value="copper">Đồng đỏ</option><option value="mint">Bạc hà</option></select></label>
  </div>
  <button id="inventoryButton" style="background:#fbbf24;color:#422006">📁 TỦ ĐỒ / KHO SKIN</button>
  <div id="inventoryPanel" style="display:none;max-width:850px;margin:12px auto;padding:18px;background:#172b45;border:2px solid #fbbf24;border-radius:16px;text-align:left">
@@ -651,8 +651,8 @@ const weapons=[
  {name:"Pháo năng lượng",rate:15,speed:7,damage:5,pellets:1,unlock:9},
  {name:"Súng thiên hà",rate:2,speed:16,damage:3,pellets:2,unlock:10}
 ];
-const heroColors={blue:"#38bdf8",red:"#fb7185",gold:"#facc15",pink:"#f0abfc",green:"#4ade80",purple:"#c4b5fd"};
-const gunColors={yellow:"#fde047",cyan:"#22d3ee",pink:"#f472b6",purple:"#a78bfa",green:"#86efac",rainbow:"#fb7185"};
+const heroColors={blue:"#38bdf8",red:"#fb7185",gold:"#facc15",pink:"#f0abfc",green:"#4ade80",purple:"#c4b5fd",orange:"#fb923c",ice:"#bae6fd",black:"#475569",white:"#f8fafc",silver:"#cbd5e1",lime:"#a3e635",crimson:"#be123c",ocean:"#0284c7",violet:"#8b5cf6",copper:"#b45309",mint:"#99f6e4",sunset:"#f97316",cyber:"#22d3ee",lava:"#ef4444"};
+const gunColors={yellow:"#fde047",cyan:"#22d3ee",pink:"#f472b6",purple:"#a78bfa",green:"#86efac",rainbow:"#fb7185",red:"#ef4444",blue:"#60a5fa",orange:"#fb923c",white:"#f8fafc",black:"#334155",gold:"#eab308",silver:"#cbd5e1",lime:"#a3e635",ice:"#bae6fd",lava:"#dc2626",toxic:"#84cc16",galaxy:"#7c3aed",copper:"#b45309",mint:"#5eead4"};
 let hero={x:450,y:260,r:17,speed:4.3},foes=[],shots=[],enemyShots=[];
 let aim={x:700,y:260},keys={},touchMove={x:0,y:0};
 function resetShooter(){
@@ -667,8 +667,8 @@ function updateShooterLevel(){
  document.getElementById("shooterWeaponName").textContent=weapons[weaponIndex].name;
  renderInventory();
 }
-const heroSkinNames={blue:"Chiến binh xanh",red:"Chiến binh đỏ",gold:"Hoàng kim",pink:"Hồng dễ thương",green:"Đặc nhiệm xanh lá",purple:"Tím huyền bí"};
-const gunSkinNames={yellow:"Vàng",cyan:"Tia chớp xanh",pink:"Hồng",purple:"Tím plasma",green:"Độc xanh",rainbow:"Cầu vồng"};
+const heroSkinNames={blue:"Chiến binh xanh",red:"Chiến binh đỏ",gold:"Hoàng kim",pink:"Hồng dễ thương",green:"Đặc nhiệm xanh lá",purple:"Tím huyền bí",orange:"Cam lửa",ice:"Băng giá",black:"Bóng đêm",white:"Thiên thần",silver:"Bạc thép",lime:"Lục neon",crimson:"Đỏ ruby",ocean:"Đại dương",violet:"Tím điện",copper:"Đồng cổ",mint:"Bạc hà",sunset:"Hoàng hôn",cyber:"Cyber neon",lava:"Dung nham"};
+const gunSkinNames={yellow:"Vàng",cyan:"Tia chớp xanh",pink:"Hồng",purple:"Tím plasma",green:"Độc xanh",rainbow:"Cầu vồng",red:"Đỏ chiến",blue:"Xanh băng",orange:"Cam lửa",white:"Bạch kim",black:"Bóng đêm",gold:"Vàng hoàng kim",silver:"Bạc sáng",lime:"Neon chanh",ice:"Băng tuyết",lava:"Dung nham",toxic:"Độc tố",galaxy:"Thiên hà",copper:"Đồng đỏ",mint:"Bạc hà"};
 function renderInventory(){
  const heroList=document.getElementById("heroSkinList"),gunList=document.getElementById("gunSkinList"),weaponList=document.getElementById("weaponList");
  if(!heroList)return;
