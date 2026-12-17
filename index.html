@@ -60,6 +60,42 @@ button:hover{filter:brightness(1.1)}
 </head>
 <body>
 
+<style>
+.page{display:none}.page.active{display:block}
+.home-wrap{max-width:1000px;margin:24px auto}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:22px}
+.game-card{background:#1e3552;border:2px solid #45617d;border-radius:18px;padding:20px;color:white;text-align:left;cursor:pointer;transition:.15s}
+.game-card:hover{transform:translateY(-3px);border-color:#76f5a5}
+.game-card .emoji{font-size:52px}.game-card h2{margin:8px 0;color:#76f5a5}.game-card p{color:#dbeafe;line-height:1.5}
+.nav-btn{background:#334b68;color:white}
+#shooterCanvas{display:block;width:100%;height:auto;touch-action:none;background:#101a30}
+.shooter-box{max-width:900px;margin:20px auto;border:4px solid #45617d;border-radius:16px;overflow:hidden;background:#101a30}
+.shooter-controls{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.shooter-controls button{min-width:64px}
+.shooter-stats{display:flex;justify-content:space-around;gap:12px;flex-wrap:wrap;padding:12px;background:#e0f2fe;color:#102a43;font-weight:bold}
+#shooterMessage{min-height:26px;color:#facc15;font-weight:bold}
+@media(max-width:520px){.game-card{padding:15px}}
+</style>
+<div id="homePage" class="page active">
+ <h1>🎮 GAME HAY FREE</h1>
+ <p class="subtitle">Chọn trò chơi yêu thích và chiến thôi!</p>
+ <div class="home-wrap">
+  <div class="home-grid">
+   <div class="game-card" onclick="showGame('dinoPage')">
+    <div class="emoji">🦖</div><h2>Khủng long rượt đuổi</h2>
+    <p>Nhảy né chướng ngại, trốn tên lửa và sống sót!</p>
+    <button>▶ CHƠI GAME</button>
+   </div>
+   <div class="game-card" onclick="showGame('shooterPage')">
+    <div class="emoji">🔫</div><h2>Bắn súng sinh tồn</h2>
+    <p>Bắn quái vật, né đòn và cố gắng sống sót lâu nhất. Chơi offline!</p>
+    <button>▶ CHƠI GAME</button>
+   </div>
+  </div>
+ </div>
+</div>
+<section id="dinoPage" class="page">
+ <button class="nav-btn" onclick="showGame('homePage')">🏠 VỀ TRANG CHỦ</button>
 <h1>🦖 KHỦNG LONG RƯỢT ĐUỔI</h1>
 <p class="subtitle">Chạy thật nhanh! Đừng để khủng long bắt được bạn!</p>
 
@@ -99,6 +135,28 @@ button:hover{filter:brightness(1.1)}
 Đạt 1.000 điểm: tên lửa xuất hiện, núp trong 2 giây! · Đạt 5.000 điểm: bom hạt nhân, chỉ có 1 giây để núp!
 </p>
 
+</section>
+<section id="shooterPage" class="page">
+ <button class="nav-btn" onclick="showGame('homePage')">🏠 VỀ TRANG CHỦ</button>
+ <h1>🔫 BẮN SÚNG SINH TỒN</h1>
+ <p class="subtitle">Bắn quái vật, né đòn và sống sót càng lâu càng tốt!</p>
+ <div class="shooter-box">
+  <canvas id="shooterCanvas" width="900" height="520"></canvas>
+  <div class="shooter-stats">
+   <span>⭐ Điểm: <b id="shooterScore">0</b></span>
+   <span>❤️ Máu: <b id="shooterHp">5</b></span>
+   <span>🏆 Kỷ lục: <b id="shooterBest">0</b></span>
+  </div>
+ </div>
+ <div id="shooterMessage">Nhấn BẮT ĐẦU để vào trận!</div>
+ <div class="shooter-controls">
+  <button id="shooterStart">▶ BẮT ĐẦU</button>
+  <button id="shooterRestart">↻ CHƠI LẠI</button>
+  <button id="shooterUp">⬆</button><button id="shooterLeft">⬅</button><button id="shooterDown">⬇</button><button id="shooterRight">➡</button>
+  <button id="shooterFire" style="background:#fb7185;color:#450a0a">🔥 BẮN</button>
+ </div>
+ <p class="help">Máy tính: WASD hoặc phím mũi tên để di chuyển, rê chuột để ngắm và nhấn chuột để bắn.<br>Điện thoại: dùng các nút mũi tên và nút BẮN. Game chạy ngay trên trình duyệt, không cần kết nối mạng.</p>
+</section>
 <script>
 const canvas=document.getElementById("game");
 const ctx=canvas.getContext("2d");
@@ -553,6 +611,79 @@ canvas.addEventListener("pointerdown",jump);
 reset();
 state="ready";
 animation=requestAnimationFrame(loop);
+</script>
+ 
+<script>
+function showGame(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ if(id==="shooterPage" && !shooterStarted) drawShooter();
+}
+const sc=document.getElementById("shooterCanvas"), sx=sc.getContext("2d");
+const shScore=document.getElementById("shooterScore"), shHp=document.getElementById("shooterHp");
+const shBestEl=document.getElementById("shooterBest"), shMsg=document.getElementById("shooterMessage");
+let shBest=Number(localStorage.getItem("shooterBest")||0);shBestEl.textContent=shBest;
+let shooterStarted=false,shRunning=false,shOver=false,shScoreVal=0,shHpVal=5,shLast=0,shSpawn=0,shFire=0;
+let hero={x:450,y:260,r:17,speed:4.3},foes=[],shots=[],enemyShots=[];
+let aim={x:700,y:260},keys={},touchMove={x:0,y:0};
+function resetShooter(){
+ hero={x:450,y:260,r:17,speed:4.3};foes=[];shots=[];enemyShots=[];
+ shScoreVal=0;shHpVal=5;shSpawn=0;shFire=0;shOver=false;shRunning=true;shooterStarted=true;shLast=0;
+ shScore.textContent="0";shHp.textContent="5";shMsg.textContent="Quái vật đang tới! Sống sót nhé!";
+}
+function shoot(){
+ if(!shRunning)return;
+ const dx=aim.x-hero.x,dy=aim.y-hero.y,len=Math.hypot(dx,dy)||1;
+ shots.push({x:hero.x,y:hero.y,vx:dx/len*9,vy:dy/len*9,r:5});
+}
+function drawShooter(){
+ sx.clearRect(0,0,900,520);
+ sx.fillStyle="#101a30";sx.fillRect(0,0,900,520);
+ sx.strokeStyle="#1e3552";sx.lineWidth=1;
+ for(let x=0;x<900;x+=40){sx.beginPath();sx.moveTo(x,0);sx.lineTo(x,520);sx.stroke();}
+ for(let y=0;y<520;y+=40){sx.beginPath();sx.moveTo(0,y);sx.lineTo(900,y);sx.stroke();}
+ sx.fillStyle="#38bdf8";sx.beginPath();sx.arc(hero.x,hero.y,hero.r,0,Math.PI*2);sx.fill();
+ const ang=Math.atan2(aim.y-hero.y,aim.x-hero.x);
+ sx.strokeStyle="#e0f2fe";sx.lineWidth=7;sx.beginPath();sx.moveTo(hero.x,hero.y);sx.lineTo(hero.x+Math.cos(ang)*28,hero.y+Math.sin(ang)*28);sx.stroke();
+ foes.forEach(e=>{sx.fillStyle=e.color;sx.beginPath();sx.arc(e.x,e.y,e.r,0,Math.PI*2);sx.fill();sx.fillStyle="#fff";sx.beginPath();sx.arc(e.x-5,e.y-3,3,0,Math.PI*2);sx.arc(e.x+5,e.y-3,3,0,Math.PI*2);sx.fill();});
+ shots.forEach(b=>{sx.fillStyle="#fde047";sx.beginPath();sx.arc(b.x,b.y,b.r,0,Math.PI*2);sx.fill();});
+ enemyShots.forEach(b=>{sx.fillStyle="#fb7185";sx.beginPath();sx.arc(b.x,b.y,b.r,0,Math.PI*2);sx.fill();});
+ if(!shooterStarted||shOver){sx.fillStyle="#071426cc";sx.fillRect(190,190,520,140);sx.textAlign="center";sx.fillStyle="#fff";sx.font="bold 34px Arial";sx.fillText(shOver?"GAME OVER":"SẴN SÀNG CHƯA?",450,245);sx.font="20px Arial";sx.fillText(shOver?"Nhấn CHƠI LẠI để tiếp tục":"Nhấn BẮT ĐẦU để chiến đấu",450,285);}
+}
+function endShooter(){
+ shRunning=false;shOver=true;shMsg.textContent="💀 Bạn đã hết máu! Điểm: "+shScoreVal;
+ if(shScoreVal>shBest){shBest=shScoreVal;localStorage.setItem("shooterBest",shBest);shBestEl.textContent=shBest;}
+ drawShooter();
+}
+function shooterLoop(t){
+ if(!shRunning)return;
+ const dt=Math.min((t-shLast||16.7)/16.7,2);shLast=t;
+ let mx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)+touchMove.x;
+ let my=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)+touchMove.y;
+ const ml=Math.hypot(mx,my)||1;hero.x=Math.max(20,Math.min(880,hero.x+mx/ml*hero.speed*dt));hero.y=Math.max(20,Math.min(500,hero.y+my/ml*hero.speed*dt));
+ shSpawn+=dt;shFire-=dt;
+ if(shSpawn>Math.max(18,55-shScoreVal*.08)){shSpawn=0;let side=Math.floor(Math.random()*4),x=side===0?0:side===1?900:Math.random()*900,y=side===2?0:side===3?520:Math.random()*520;foes.push({x,y,r:14+Math.random()*7,speed:1.0+Math.random()*.5+shScoreVal*.002,color:["#a3e635","#f97316","#c084fc"][Math.floor(Math.random()*3)]});}
+ if(keys[" "]&&shFire<=0){shoot();shFire=9;}
+ foes.forEach(e=>{const dx=hero.x-e.x,dy=hero.y-e.y,l=Math.hypot(dx,dy)||1;e.x+=dx/l*e.speed*dt;e.y+=dy/l*e.speed*dt;if(l<hero.r+e.r){e.dead=true;shHpVal--;shHp.textContent=shHpVal;}});
+ shots.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;});
+ enemyShots.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;});
+ for(const b of shots)for(const e of foes){if(!e.dead&&Math.hypot(b.x-e.x,b.y-e.y)<e.r+b.r){e.dead=true;b.dead=true;shScoreVal+=10;shScore.textContent=shScoreVal;}}
+ for(const b of enemyShots){if(Math.hypot(b.x-hero.x,b.y-hero.y)<b.r+hero.r){b.dead=true;shHpVal--;shHp.textContent=shHpVal;}}
+ foes=foes.filter(e=>!e.dead);shots=shots.filter(b=>!b.dead&&b.x>-10&&b.x<910&&b.y>-10&&b.y<530);enemyShots=enemyShots.filter(b=>!b.dead&&b.x>-10&&b.x<910&&b.y>-10&&b.y<530);
+ if(shHpVal<=0){endShooter();return;}
+ drawShooter();requestAnimationFrame(shooterLoop);
+}
+document.getElementById("shooterStart").onclick=()=>{if(!shRunning){resetShooter();requestAnimationFrame(shooterLoop);}};
+document.getElementById("shooterRestart").onclick=()=>{resetShooter();requestAnimationFrame(shooterLoop);};
+sc.addEventListener("pointermove",e=>{const r=sc.getBoundingClientRect();aim={x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*520/r.height};});
+sc.addEventListener("pointerdown",e=>{const r=sc.getBoundingClientRect();aim={x:(e.clientX-r.left)*900/r.width,y:(e.clientY-r.top)*520/r.height};shoot();});
+document.addEventListener("keydown",e=>{keys[e.key]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();});
+document.addEventListener("keyup",e=>{keys[e.key]=false;});
+document.getElementById("shooterFire").onpointerdown=()=>{shoot();};
+for(const [id,axis,dir] of [["shooterUp","y",-1],["shooterDown","y",1],["shooterLeft","x",-1],["shooterRight","x",1]]){
+ const b=document.getElementById(id);b.onpointerdown=e=>{e.preventDefault();touchMove[axis]=dir;};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{touchMove[axis]=0;};
+}
+drawShooter();
 </script>
 </body>
 </html>
