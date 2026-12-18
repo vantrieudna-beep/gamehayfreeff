@@ -665,7 +665,7 @@ function ffRand(a,b){return a+Math.random()*(b-a)}
 function ffSpawnBot(dummy=false,moving=true){return{x:ffRand(150,1650),y:ffRand(150,1650),r:18,hp:dummy?300:150,maxHp:dummy?300:150,dummy,moving,vx:ffRand(-2,2),vy:ffRand(-2,2),cd:ffRand(500,1200),color:["#f97316","#a3e635","#c084fc","#f43f5e"][Math.floor(Math.random()*4)]};}
 function ffInit(){
  ffOver=false;ffRunning=true;ffKills=0;ffBullets=[];ffWalls=[];ffLoot=[];ffLast=0;ffLastShot=0;ffReloading=false;ffReloadEnd=0;ffAmmo={AR:ffWeapons.AR.mag,SMG:ffWeapons.SMG.mag,AWM:ffWeapons.AWM.mag};
- ffPlayer={x:900,y:900,r:18,hp:200,maxHp:200,armor:100,speed:4.2,gloo:5};
+ ffPlayer={x:900,y:900,r:18,hp:200,maxHp:200,armor:100,speed:2.2,gloo:5};
  ffZone={x:900,y:900,r:ffMode==="BR"?880:2000};ffBots=[];
  if(ffMode==="BR"){for(let i=0;i<9;i++)ffBots.push(ffSpawnBot());for(let i=0;i<18;i++)ffLoot.push({x:ffRand(100,1700),y:ffRand(100,1700),type:Math.random()<.5?"med":"gloo"});}
  else{for(let i=0;i<4;i++)ffBots.push({x:680+i*145,y:680,r:20,hp:300,maxHp:300,dummy:true,moving:false,cd:0,color:"#facc15"});for(let i=0;i<4;i++)ffBots.push(ffSpawnBot(true,true));}
@@ -755,16 +755,46 @@ function ffDraw(){
  houses.forEach((h,i)=>{const x=h[0],z=h[1],yaw=(i%3)*.35;box(C,x,5,z,18,5,16,[.72,.62,.43],yaw);box(C,x,11,z,21,3,19,[.55,.18,.13],yaw);box(C,x,2.4,z+16,4,2.4,.5,[.24,.14,.08],yaw);box(C,x-9,6,z+16,3,2.5,.5,[.25,.72,.86],yaw);box(C,x+9,6,z+16,3,2.5,.5,[.25,.72,.86],yaw);});
  // Rocks, trees, and fences are all 3D objects.
  for(let i=0;i<48;i++){const x=(i*283+130)%1740+30,z=(i*419+80)%1740+30;box(S,x,1.2,z,3+(i%4)*1.5,2+(i%3),3+(i%5),[.34,.36,.32],i*.3);}
- for(let i=0;i<36;i++){const x=(i*317)%1750+25,z=(i*541)%1750+25;box(C,x,2,z,1.2,3,1.2,[.3,.19,.1],0);box(S,x,8,z,5,7,5,[.12,.36,.19],0);box(S,x-2,12,z+1,3.8,4,3.8,[.18,.43,.22],0);}
+ for(let i=0;i<42;i++){
+  const x=(i*317)%1750+25,z=(i*541)%1750+25,shade=i%4;
+  const leaf=[[.10,.34,.16],[.14,.42,.19],[.20,.46,.20],[.09,.29,.14]][shade];
+  box(C,x,3,z,1.25,4.2,1.25,[.30,.17,.08],0);
+  box(C,x-1.6,4.5,z,1.1,2.1,1.1,[.34,.20,.09],-.45);
+  box(C,x+1.4,5,z-.8,1,2.2,1,[.34,.20,.09],.5);
+  box(S,x,9,z,5.2,5.5,5.2,leaf,0);
+  box(S,x-3.1,8.2,z+1.4,3.5,3.7,3.5,leaf,0);
+  box(S,x+3,8.5,z-1.2,3.6,4,3.6,leaf,0);
+  box(S,x,12.1,z,3.7,3.7,3.7,[leaf[0]+.035,leaf[1]+.07,leaf[2]+.025],0);
+ }
  // Gloo barriers, loot and combatants sit on the 3D map.
  ffLoot.forEach(l=>box(C,l.x,1,l.y,2,2,2,l.type==="med"?[.9,.12,.12]:[.05,.75,.85],.4));
  ffWalls.forEach(g=>box(C,g.x,2.4,g.y,32,2.4,4,[.15,.78,.88],g.a));
- ffBots.forEach(b=>{const color=b.dummy?[.95,.7,.05]:[.9,.22,.15];box(S,b.x,1.7,b.y,b.r*.75,1.7,b.r*.75,color,0);box(S,b.x,4,b.y,b.r*.42,b.r*.42,b.r*.42,[.78,.57,.42],0);});
+ const human=(x,z,yaw,shirt,skin,player=false)=>{
+  const leg=[.10,.13,.19],boot=[.045,.05,.06];
+  box(C,x,2.2,z,.9,1.25,.48,shirt,yaw);                 // torso
+  box(S,x,4.15,z,.68,.72,.68,skin,0);                  // head
+  box(C,x,4.9,z,.72,.16,.72,[.10,.09,.08],yaw);       // hair/helmet
+  box(C,x-.83,2.45,z,.34,1.05,.34,shirt,yaw);         // left arm
+  box(C,x+.83,2.45,z,.34,1.05,.34,shirt,yaw);         // right arm
+  box(S,x-.83,1.35,z,.25,.27,.25,skin,0);
+  box(S,x+.83,1.35,z,.25,.27,.25,skin,0);
+  box(C,x-.43,.85,z,.37,.9,.4,leg,yaw);               // legs
+  box(C,x+.43,.85,z,.37,.9,.4,leg,yaw);
+  box(C,x-.43,.12,z+.12,.43,.2,.62,boot,yaw);
+  box(C,x+.43,.12,z+.12,.43,.2,.62,boot,yaw);
+  box(C,x,2.55,z-.62,.66,.9,.25,player?[.12,.20,.27]:[.18,.20,.22],yaw); // backpack
+  box(C,x+.08,2.95,z+.7,1.15,.18,.2,[.12,.13,.14],yaw); // rifle
+  box(C,x+.08,2.95,z+.7,.15,.38,.16,[.07,.08,.09],yaw);
+ };
+ ffBots.forEach((b,i)=>{
+  const angle=Math.atan2(ffPlayer.y-b.y,ffPlayer.x-b.x);
+  const clothes=b.dummy?[.82,.57,.08]:[[.72,.13,.12],[.10,.34,.62],[.35,.20,.55],[.12,.43,.28]][i%4];
+  human(b.x,b.y,Math.PI/2-angle,clothes,[.72,.49,.34],false);
+  box(C,b.x,5.25,b.y,1.05,.12,.12,[.08,.08,.08],0); // small health bar base
+ });
  ffBullets.forEach(b=>box(S,b.x,1.3,b.y,1.5,1.5,1.5,b.isPlayer?[1,.8,.15]:[1,.15,.12],0));
  const hex=ffHeroSkins[ffHero][2].slice(1),rgb=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255),yaw=Math.PI/2-a;
- box(C,ffPlayer.x,2.5,ffPlayer.y,1.5,2.2,1.1,rgb,yaw);box(S,ffPlayer.x,5.5,ffPlayer.y,1,1,1,[.82,.6,.44],0);
- box(C,ffPlayer.x-.8,1.1,ffPlayer.y,.55,1.2,.65,[.12,.17,.25],yaw);box(C,ffPlayer.x+.8,1.1,ffPlayer.y,.55,1.2,.65,[.12,.17,.25],yaw);
- box(C,ffPlayer.x+dx*2,3.3,ffPlayer.y+dz*2,2.5,.3,.35,[.16,.19,.22],yaw);
+ human(ffPlayer.x,ffPlayer.y,yaw,rgb,[.82,.6,.44],true);
 }function ffRenderSkins(){
  document.getElementById("ffHeroSkins").innerHTML=ffHeroSkins.map((x,i)=>'<button style="background:'+x[2]+';color:#111" onclick="ffChooseHero('+i+')">'+(i===ffHero?"✓ ":"")+x[1]+'</button>').join("");
  document.getElementById("ffGunSkins").innerHTML=ffGunSkins.map((x,i)=>'<button style="background:'+x[2]+';color:#111" onclick="ffChooseGun('+i+')">'+(i===ffGun?"✓ ":"")+x[1]+'</button>').join("");
