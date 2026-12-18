@@ -687,11 +687,34 @@ function ffLoop(now){
  ffBots.forEach(b=>{
   if(b.dummy){if(b.moving){b.x+=b.vx*dt;if(b.x<520||b.x>1280)b.vx*=-1;}return;}
   const dist=Math.hypot(ffPlayer.x-b.x,ffPlayer.y-b.y),a=Math.atan2(ffPlayer.y-b.y,ffPlayer.x-b.x);
-  if(dist>210){b.x+=Math.cos(a)*1.6*dt;b.y+=Math.sin(a)*1.6*dt;}
-  b.cd-=16*dt;if(dist<470&&b.cd<=0){b.cd=1000;ffShoot(b,Math.atan2(ffPlayer.y-b.y,ffPlayer.x-b.x),{speed:7,dmg:8,spread:.16},false);}
+  if(dist>260){b.x+=Math.cos(a)*.62*dt;b.y+=Math.sin(a)*.62*dt;}
+  b.cd-=16*dt;if(dist<470&&b.cd<=0){b.cd=2600+Math.random()*900;ffShoot(b,Math.atan2(ffPlayer.y-b.y,ffPlayer.x-b.x),{speed:5,dmg:5,spread:.28},false);}
  });
  ffBullets.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;});
- for(const b of ffBullets){if(b.isPlayer){for(const e of ffBots){if(e.hp>0&&Math.hypot(b.x-e.x,b.y-e.y)<e.r+5){e.hp-=b.dmg;b.life=0;if(e.hp<=0){e.hp=0;if(!e.dummy){ffKills++;if(ffMode==="BR")ffLoot.push({x:e.x,y:e.y,type:"med"});}}break;}}}else if(Math.hypot(b.x-ffPlayer.x,b.y-ffPlayer.y)<ffPlayer.r+5){b.life=0;if(ffPlayer.armor>0)ffPlayer.armor=Math.max(0,ffPlayer.armor-8);else ffPlayer.hp-=8;}}
+ for(const b of ffBullets){
+  // Bom keo la vat can that: ca dan cua nguoi choi va bot deu bi chan.
+  let blocked=false;
+  for(const g of ffWalls){
+   const dx=b.x-g.x,dy=b.y-g.y,c=Math.cos(g.a),sn=Math.sin(g.a);
+   const lx=dx*c+dy*sn,ly=-dx*sn+dy*c;
+   if(Math.abs(lx)<31&&Math.abs(ly)<11){
+    blocked=true;b.life=0;g.hp-=b.dmg*1.6;break;
+   }
+  }
+  if(blocked)continue;
+  if(b.isPlayer){
+   for(const e of ffBots){
+    if(e.hp>0&&Math.hypot(b.x-e.x,b.y-e.y)<e.r+5){
+     e.hp-=b.dmg;b.life=0;
+     if(e.hp<=0){e.hp=0;if(!e.dummy){ffKills++;if(ffMode==="BR")ffLoot.push({x:e.x,y:e.y,type:"med"});}}
+     break;
+    }
+   }
+  }else if(Math.hypot(b.x-ffPlayer.x,b.y-ffPlayer.y)<ffPlayer.r+5){
+   b.life=0;if(ffPlayer.armor>0)ffPlayer.armor=Math.max(0,ffPlayer.armor-5);else ffPlayer.hp-=5;
+  }
+ }
+ ffWalls=ffWalls.filter(g=>g.hp>0);
  ffBullets=ffBullets.filter(b=>b.life>0&&b.x>0&&b.x<1800&&b.y>0&&b.y<1800);
  ffBots=ffBots.filter(b=>b.hp>0);
  ffUpdateHud();if(ffPlayer.hp<=0){ffEnd(false);ffDraw();return;}if(ffMode==="BR"&&ffBots.length===0){ffEnd(true);ffDraw();return;}
