@@ -741,12 +741,22 @@ function ff3Mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=
 function ff3Pers(f,asp,n,z){const t=1/Math.tan(f/2),q=1/(n-z);return new Float32Array([t/asp,0,0,0,0,t,0,0,0,0,(z+n)*q,-1,0,0,2*z*n*q,0]);}
 function ff3Look(e,c){let z=[e[0]-c[0],e[1]-c[1],e[2]-c[2]],l=Math.hypot(...z);z=z.map(x=>x/l);let x=[z[2],0,-z[0]],ll=Math.hypot(...x)||1;x=x.map(v=>v/ll);const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*e[0]+x[1]*e[1]+x[2]*e[2]),-(y[0]*e[0]+y[1]*e[1]+y[2]*e[2]),-(z[0]*e[0]+z[1]*e[1]+z[2]*e[2]),1]);}
 function ffDraw(){
- if(!gl||!ff3ok||!ffPlayer)return;const W=ffW(),H=ffH(),a=Math.atan2(ffMouse.y-H/2,ffMouse.x-W/2),dx=Math.cos(a),dz=Math.sin(a),eye=[ffPlayer.x-dx*13,7,ffPlayer.y-dz*13],target=[ffPlayer.x+dx*8,1.5,ffPlayer.y+dz*8],vp=ff3Mul(ff3Pers(Math.PI/3,W/H,.1,2600),ff3Look(eye,target));
- gl.viewport(0,0,f3.width,f3.height);gl.clearColor(.47,.7,.82,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(ff3p);
- const box=(mesh,x,y,z,sx,sy,sz,color,yaw)=>{yaw=yaw||0;const c=Math.cos(yaw),s=Math.sin(yaw),m=new Float32Array([c*sx,0,-s*sx,0,0,sy,0,0,s*sz,0,c*sz,0,x,y,z,1]);gl.bindBuffer(gl.ARRAY_BUFFER,mesh.b);gl.enableVertexAttribArray(ff3p.pos);gl.vertexAttribPointer(ff3p.pos,3,gl.FLOAT,false,0,0);gl.uniformMatrix4fv(ff3p.mvp,false,ff3Mul(vp,m));gl.uniform4f(ff3p.col,color[0],color[1],color[2],1);gl.drawArrays(gl.TRIANGLES,0,mesh.n);};
+ if(!gl||!ff3ok||!ffPlayer)return;const W=ffW(),H=ffH(),a=Math.atan2(ffMouse.y-H/2,ffMouse.x-W/2),dx=Math.cos(a),dz=Math.sin(a),eye=[ffPlayer.x-dx*17,9,ffPlayer.y-dz*17],target=[ffPlayer.x+dx*10,1.8,ffPlayer.y+dz*10],vp=ff3Mul(ff3Pers(Math.PI/3,W/H,.1,3000),ff3Look(eye,target));
+ gl.viewport(0,0,f3.width,f3.height);gl.clearColor(.48,.72,.86,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(ff3p);
+ const box=(mesh,x,y,z,sx,sy,sz,color,yaw)=>{yaw=yaw||0;const c=Math.cos(yaw),sn=Math.sin(yaw),m=new Float32Array([c*sx,0,-sn*sx,0,0,sy,0,0,sn*sz,0,c*sz,0,x,y,z,1]);gl.bindBuffer(gl.ARRAY_BUFFER,mesh.b);gl.enableVertexAttribArray(ff3p.pos);gl.vertexAttribPointer(ff3p.pos,3,gl.FLOAT,false,0,0);gl.uniformMatrix4fv(ff3p.mvp,false,ff3Mul(vp,m));gl.uniform4f(ff3p.col,color[0],color[1],color[2],1);gl.drawArrays(gl.TRIANGLES,0,mesh.n);};
  const C=ff3cube,S=ff3sphere;
- box(C,900,-.4,900,920,.4,920,[.19,.34,.22],0);
- for(let i=0;i<36;i++){const x=(i*317)%1750+25,z=(i*541)%1750+25;box(C,x,2,z,1.2,3,1.2,[.3,.19,.1],0);box(S,x,8,z,5,7,5,[.12,.36,.19],0);}
+ // A complete 3D island terrain with raised hills and a winding road.
+ box(C,900,-1.1,900,930,1.1,930,[.22,.39,.24],0);
+ for(let i=0;i<16;i++){const x=90+(i*239)%1620,z=100+(i*397)%1600,r=28+(i*13)%32;box(S,x,-1.8,z,r,5+(i%4)*2,r,[.25,.43,.27],0);}
+ // Road made from connected raised road segments crossing the map.
+ for(let i=0;i<13;i++){const x=180+i*125,z=1040-i*65;box(C,x,.04,z,82,.08,34,[.28,.29,.27],-.48);box(C,x,.14,z,2,.03,25,[.85,.78,.48],-.48);}
+ // Small 3D houses: walls, roofs, doors and windows.
+ const houses=[[270,310],[650,240],[1270,360],[1510,900],[420,1390],[1120,1450],[1580,1510],[850,650]];
+ houses.forEach((h,i)=>{const x=h[0],z=h[1],yaw=(i%3)*.35;box(C,x,5,z,18,5,16,[.72,.62,.43],yaw);box(C,x,11,z,21,3,19,[.55,.18,.13],yaw);box(C,x,2.4,z+16,4,2.4,.5,[.24,.14,.08],yaw);box(C,x-9,6,z+16,3,2.5,.5,[.25,.72,.86],yaw);box(C,x+9,6,z+16,3,2.5,.5,[.25,.72,.86],yaw);});
+ // Rocks, trees, and fences are all 3D objects.
+ for(let i=0;i<48;i++){const x=(i*283+130)%1740+30,z=(i*419+80)%1740+30;box(S,x,1.2,z,3+(i%4)*1.5,2+(i%3),3+(i%5),[.34,.36,.32],i*.3);}
+ for(let i=0;i<36;i++){const x=(i*317)%1750+25,z=(i*541)%1750+25;box(C,x,2,z,1.2,3,1.2,[.3,.19,.1],0);box(S,x,8,z,5,7,5,[.12,.36,.19],0);box(S,x-2,12,z+1,3.8,4,3.8,[.18,.43,.22],0);}
+ // Gloo barriers, loot and combatants sit on the 3D map.
  ffLoot.forEach(l=>box(C,l.x,1,l.y,2,2,2,l.type==="med"?[.9,.12,.12]:[.05,.75,.85],.4));
  ffWalls.forEach(g=>box(C,g.x,2.4,g.y,32,2.4,4,[.15,.78,.88],g.a));
  ffBots.forEach(b=>{const color=b.dummy?[.95,.7,.05]:[.9,.22,.15];box(S,b.x,1.7,b.y,b.r*.75,1.7,b.r*.75,color,0);box(S,b.x,4,b.y,b.r*.42,b.r*.42,b.r*.42,[.78,.57,.42],0);});
@@ -755,8 +765,7 @@ function ffDraw(){
  box(C,ffPlayer.x,2.5,ffPlayer.y,1.5,2.2,1.1,rgb,yaw);box(S,ffPlayer.x,5.5,ffPlayer.y,1,1,1,[.82,.6,.44],0);
  box(C,ffPlayer.x-.8,1.1,ffPlayer.y,.55,1.2,.65,[.12,.17,.25],yaw);box(C,ffPlayer.x+.8,1.1,ffPlayer.y,.55,1.2,.65,[.12,.17,.25],yaw);
  box(C,ffPlayer.x+dx*2,3.3,ffPlayer.y+dz*2,2.5,.3,.35,[.16,.19,.22],yaw);
-}
-function ffRenderSkins(){
+}function ffRenderSkins(){
  document.getElementById("ffHeroSkins").innerHTML=ffHeroSkins.map((x,i)=>'<button style="background:'+x[2]+';color:#111" onclick="ffChooseHero('+i+')">'+(i===ffHero?"✓ ":"")+x[1]+'</button>').join("");
  document.getElementById("ffGunSkins").innerHTML=ffGunSkins.map((x,i)=>'<button style="background:'+x[2]+';color:#111" onclick="ffChooseGun('+i+')">'+(i===ffGun?"✓ ":"")+x[1]+'</button>').join("");
 }
