@@ -645,7 +645,7 @@ animation=requestAnimationFrame(loop);
 </script>
  
 <script>
-function showGame(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");if(id==="shooterPage"){resizeFF();drawFF();}}
+function showGame(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");if(id==="shooterPage"){requestAnimationFrame(()=>{resizeFF();drawFF();});}window.scrollTo(0,0);}
 const fc=document.getElementById("ffCanvas"),fx=fc.getContext("2d");
 const ffHeroSkins=[
  ["blue","Xanh chiến binh","#38bdf8"],["red","Đỏ chiến","#fb7185"],["gold","Hoàng kim","#facc15"],["pink","Hồng dễ thương","#f0abfc"],["green","Đặc nhiệm","#4ade80"],["purple","Tím huyền bí","#c4b5fd"],["orange","Cam lửa","#fb923c"],["ice","Băng giá","#bae6fd"],["black","Bóng đêm","#475569"],["white","Thiên thần","#f8fafc"],["silver","Bạc thép","#cbd5e1"],["lime","Neon chanh","#a3e635"],["crimson","Đỏ ruby","#be123c"],["ocean","Đại dương","#0284c7"],["violet","Tím điện","#8b5cf6"],["copper","Đồng cổ","#b45309"],["mint","Bạc hà","#99f6e4"],["sunset","Hoàng hôn","#f97316"],["cyber","Cyber neon","#22d3ee"],["lava","Dung nham","#ef4444"]
