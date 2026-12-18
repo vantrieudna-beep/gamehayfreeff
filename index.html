@@ -87,7 +87,7 @@ button:hover{filter:brightness(1.1)}
     <button>▶ CHƠI GAME</button>
    </div>
    <div class="game-card" onclick="showGame('shooterPage')">
-    <div class="emoji">🔫</div><h2>MINI FREE FIRE 2D</h2>
+    <div class="emoji">🔫</div><h2>MINI FREE FIRE 3D</h2>
     <p>Game sinh tồn mới: SCAR, MP40, AWM, nhặt đồ, bom keo, vòng bo và chế độ huấn luyện!</p>
     <button>▶ CHƠI GAME</button>
    </div>
@@ -138,7 +138,7 @@ button:hover{filter:brightness(1.1)}
 </section>
 <section id="shooterPage" class="page">
  <button class="nav-btn" onclick="showGame('homePage')">🏠 VỀ TRANG CHỦ</button>
- <h1>🔫 MINI FREE FIRE 2D</h1>
+ <h1>🔫 MINI FREE FIRE 3D</h1>
  <p class="subtitle">Sinh tồn, nhặt đồ, thu bo và chiến đấu!</p>
  <div id="ffHud">
   <span>❤️ HP <b id="ffHp">200</b></span><span>🛡️ Giáp <b id="ffArmor">100</b></span><span id="ffAlive">Còn sống: 10</span><span>💀 Hạ gục <b id="ffKills">0</b></span><span>🧱 Bom keo <b id="ffGloo">5</b></span><span>🔄 Đạn <b id="ffAmmo">30/30</b></span>
@@ -152,6 +152,7 @@ button:hover{filter:brightness(1.1)}
   <h2>📁 TỦ ĐỒ</h2><h3>👕 Skin nhân vật</h3><div id="ffHeroSkins" class="ff-skin-grid"></div>
   <h3>🎨 Skin súng</h3><div id="ffGunSkins" class="ff-skin-grid"></div>
  </div>
+ <div class="ff-toolbar"><button id="ffFullscreen">⛶ TOÀN MÀN HÌNH</button><button id="ffLockMouse">🖱️ GIỮ CHUỘT TRONG GAME</button></div>
  <div class="ff-game-wrap"><canvas id="ff3dCanvas"></canvas><canvas id="ffCanvas"></canvas><div id="ffCrosshair">+</div>
   <div id="ffOverlay"><div class="ff-modal"><h2 id="ffEndTitle">BỊ HẠ GỤC</h2><p id="ffEndText"></p><button id="ffRestart">↻ CHƠI LẠI</button></div></div>
   <div class="ff-hint">Góc nhìn thứ ba · WASD: di chuyển · Chuột: ngắm/bắn · R: nạp đạn · E: bom keo · 1/2/3: đổi súng</div>
@@ -173,7 +174,7 @@ button:hover{filter:brightness(1.1)}
 #ffInventoryPanel h3{margin:12px 0 6px;color:#93c5fd}
 .ff-skin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}
 .ff-skin-grid button{margin:0;padding:9px 5px;font-size:12px}
-.ff-game-wrap{position:relative;width:min(100%,1100px);height:min(64vh,650px);min-height:350px;margin:10px auto;background:#1c2826;border:3px solid #45617d;border-radius:12px;overflow:hidden}
+.ff-game-wrap{position:relative;width:min(100%,1500px);height:min(78vh,900px);min-height:480px;margin:10px auto;background:#1c2826;border:3px solid #78909c;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px #0009}.ff-game-wrap:fullscreen{width:100vw;height:100vh;max-width:none;min-height:0;margin:0;border:0;border-radius:0}.ff-game-wrap.mouse-locked{cursor:none}
 #ffCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;position:relative;z-index:2;opacity:0}#ff3dCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}#ffCrosshair{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);z-index:3;color:white;font:bold 28px Arial;text-shadow:0 1px 5px #000;pointer-events:none}
 #ffOverlay{display:none;position:absolute;inset:0;background:#080d17cc;place-items:center;z-index:5}
 #ffOverlay.show{display:grid}
@@ -186,7 +187,7 @@ button:hover{filter:brightness(1.1)}
 #ffFire{background:#e11d48;font-size:18px;padding:18px 26px}
 #ffGlooBtn{background:#0e7490}
 @media(min-width:800px){.ff-mobile{opacity:.9}}
-@media(max-width:600px){.ff-game-wrap{height:55vh;min-height:320px}.ff-hint{font-size:9px}.ff-toolbar button{padding:9px;font-size:11px}}
+@media(max-width:600px){.ff-game-wrap{height:68vh;min-height:380px}.ff-hint{font-size:9px}.ff-toolbar button{padding:9px;font-size:11px}}
 </style>
 <script>
 const canvas=document.getElementById("game");
@@ -645,7 +646,7 @@ animation=requestAnimationFrame(loop);
 </script>
  
 <script>
-function showGame(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");if(id==="shooterPage"){requestAnimationFrame(()=>{resizeFF();drawFF();});}window.scrollTo(0,0);}
+function showGame(id){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");if(id==="shooterPage"){requestAnimationFrame(()=>{resizeFF();ffDraw();});}window.scrollTo(0,0);}
 const fc=document.getElementById("ffCanvas"),fx=fc.getContext("2d");
 const ffHeroSkins=[
  ["blue","Xanh chiến binh","#38bdf8"],["red","Đỏ chiến","#fb7185"],["gold","Hoàng kim","#facc15"],["pink","Hồng dễ thương","#f0abfc"],["green","Đặc nhiệm","#4ade80"],["purple","Tím huyền bí","#c4b5fd"],["orange","Cam lửa","#fb923c"],["ice","Băng giá","#bae6fd"],["black","Bóng đêm","#475569"],["white","Thiên thần","#f8fafc"],["silver","Bạc thép","#cbd5e1"],["lime","Neon chanh","#a3e635"],["crimson","Đỏ ruby","#be123c"],["ocean","Đại dương","#0284c7"],["violet","Tím điện","#8b5cf6"],["copper","Đồng cổ","#b45309"],["mint","Bạc hà","#99f6e4"],["sunset","Hoàng hôn","#f97316"],["cyber","Cyber neon","#22d3ee"],["lava","Dung nham","#ef4444"]
@@ -815,6 +816,14 @@ document.querySelectorAll("[data-move]").forEach(b=>{const d=b.dataset.move;b.on
 const fire=document.getElementById("ffFire");fire.onpointerdown=e=>{e.preventDefault();ffMouse.down=true;};fire.onpointerup=fire.onpointerleave=fire.onpointercancel=()=>ffMouse.down=false;
 document.getElementById("ffGlooBtn").onclick=ffPlaceWall;
 window.addEventListener("resize",()=>{resizeFF();ffDraw();});
+const ffWrap=document.querySelector(".ff-game-wrap");
+document.getElementById("ffFullscreen").onclick=async()=>{try{if(!document.fullscreenElement)await ffWrap.requestFullscreen();else await document.exitFullscreen();}catch(e){console.warn("Fullscreen không khả dụng",e);}resizeFF();};
+document.addEventListener("fullscreenchange",()=>{resizeFF();ffDraw();});
+document.getElementById("ffLockMouse").onclick=()=>{if(document.pointerLockElement===fc)document.exitPointerLock();else fc.requestPointerLock?.();};
+fc.addEventListener("click",()=>{if(!document.pointerLockElement)fc.requestPointerLock?.();});
+document.addEventListener("pointerlockchange",()=>{const locked=document.pointerLockElement===fc;ffWrap.classList.toggle("mouse-locked",locked);if(locked){ffMouse.x=ffW()/2;ffMouse.y=ffH()/2;}});
+document.addEventListener("mousemove",e=>{if(document.pointerLockElement===fc){ffMouse.x=Math.max(0,Math.min(ffW(),ffMouse.x+e.movementX));ffMouse.y=Math.max(0,Math.min(ffH(),ffMouse.y+e.movementY));}});
+
 ffRenderSkins();if(gl){try{ff3Init();}catch(e){console.error("WebGL 3D:",e);}}resizeFF();ffInit();
 </script>
 </body>
