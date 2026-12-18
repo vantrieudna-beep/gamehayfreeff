@@ -141,11 +141,11 @@ button:hover{filter:brightness(1.1)}
  <h1>🔫 MINI FREE FIRE 2D</h1>
  <p class="subtitle">Sinh tồn, nhặt đồ, thu bo và chiến đấu!</p>
  <div id="ffHud">
-  <span>❤️ HP <b id="ffHp">200</b></span><span>🛡️ Giáp <b id="ffArmor">100</b></span><span id="ffAlive">Còn sống: 10</span><span>💀 Hạ gục <b id="ffKills">0</b></span><span>🧱 Bom keo <b id="ffGloo">5</b></span>
+  <span>❤️ HP <b id="ffHp">200</b></span><span>🛡️ Giáp <b id="ffArmor">100</b></span><span id="ffAlive">Còn sống: 10</span><span>💀 Hạ gục <b id="ffKills">0</b></span><span>🧱 Bom keo <b id="ffGloo">5</b></span><span>🔄 Đạn <b id="ffAmmo">30/30</b></span>
  </div>
  <div class="ff-toolbar">
   <button id="ffBR" class="active">🏆 Sinh tồn</button><button id="ffTR">🎯 Huấn luyện</button>
-  <button id="ffAR" class="active">[1] SCAR</button><button id="ffSMG">[2] MP40</button><button id="ffAWM">[3] AWM</button>
+  <button id="ffAR" class="active">[1] SCAR</button><button id="ffSMG">[2] MP40</button><button id="ffAWM">[3] AWM</button><button id="ffReload">🔄 NẠP ĐẠN (R)</button>
   <button id="ffInventory">📁 TỦ ĐỒ / SKIN</button>
  </div>
  <div id="ffInventoryPanel">
@@ -154,7 +154,7 @@ button:hover{filter:brightness(1.1)}
  </div>
  <div class="ff-game-wrap"><canvas id="ffCanvas"></canvas>
   <div id="ffOverlay"><div class="ff-modal"><h2 id="ffEndTitle">BỊ HẠ GỤC</h2><p id="ffEndText"></p><button id="ffRestart">↻ CHƠI LẠI</button></div></div>
-  <div class="ff-hint">WASD / phím mũi tên: di chuyển · Chuột trái: bắn · E: bom keo · 1/2/3: đổi súng</div>
+  <div class="ff-hint">Góc nhìn thứ ba · WASD: di chuyển · Chuột: ngắm/bắn · R: nạp đạn · E: bom keo · 1/2/3: đổi súng</div>
  </div>
  <div class="ff-mobile">
   <div class="ff-dpad"><button data-move="up">⬆</button><div><button data-move="left">⬅</button><button data-move="down">⬇</button><button data-move="right">➡</button></div></div>
@@ -652,14 +652,19 @@ const ffHeroSkins=[
 ];
 const ffGunSkins=[["yellow","Vàng","#fde047"],["cyan","Tia chớp xanh","#22d3ee"],["pink","Hồng","#f472b6"],["purple","Tím plasma","#a78bfa"],["green","Độc xanh","#86efac"],["rainbow","Cầu vồng","#fb7185"],["red","Đỏ chiến","#ef4444"],["blue","Xanh băng","#60a5fa"],["orange","Cam lửa","#fb923c"],["white","Bạch kim","#f8fafc"],["black","Bóng đêm","#334155"],["gold","Vàng hoàng kim","#eab308"],["silver","Bạc sáng","#cbd5e1"],["lime","Neon chanh","#a3e635"],["ice","Băng tuyết","#bae6fd"],["lava","Dung nham","#dc2626"],["toxic","Độc tố","#84cc16"],["galaxy","Thiên hà","#7c3aed"],["copper","Đồng đỏ","#b45309"],["mint","Bạc hà","#5eead4"]];
 let ffHero=0,ffGun=0,ffMode="BR",ffWeapon="AR",ffKeys={},ffMouse={x:0,y:0,down:false},ffTouch={x:0,y:0},ffLast=0,ffLastShot=0,ffOver=false,ffKills=0;
-const ffWeapons={AR:{name:"SCAR",rate:160,speed:12,dmg:24,spread:.06,color:"#fbbf24"},SMG:{name:"MP40",rate:85,speed:11,dmg:15,spread:.14,color:"#38bdf8"},AWM:{name:"AWM",rate:750,speed:19,dmg:95,spread:.01,color:"#f87171"}};
+const ffWeapons={
+ AR:{name:"SCAR",rate:180,speed:12,dmg:24,spread:.06,color:"#fbbf24",mag:30,reload:1800},
+ SMG:{name:"MP40",rate:95,speed:11,dmg:15,spread:.14,color:"#38bdf8",mag:40,reload:1500},
+ AWM:{name:"AWM",rate:850,speed:19,dmg:95,spread:.01,color:"#f87171",mag:5,reload:2600}
+};
+let ffAmmo={AR:30,SMG:40,AWM:5},ffReloading=false,ffReloadEnd=0;
 const ffWorld={w:1800,h:1800};let ffPlayer,ffBots=[],ffBullets=[],ffLoot=[],ffWalls=[],ffZone,ffCamera={x:0,y:0},ffRunning=false;
 function resizeFF(){const r=fc.getBoundingClientRect();if(r.width&&r.height){fc.width=Math.floor(r.width*devicePixelRatio);fc.height=Math.floor(r.height*devicePixelRatio);fx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);}}
 function ffW(){return fc.clientWidth||900}function ffH(){return fc.clientHeight||520}
 function ffRand(a,b){return a+Math.random()*(b-a)}
 function ffSpawnBot(dummy=false,moving=true){return{x:ffRand(150,1650),y:ffRand(150,1650),r:18,hp:dummy?300:150,maxHp:dummy?300:150,dummy,moving,vx:ffRand(-2,2),vy:ffRand(-2,2),cd:ffRand(500,1200),color:["#f97316","#a3e635","#c084fc","#f43f5e"][Math.floor(Math.random()*4)]};}
 function ffInit(){
- ffOver=false;ffRunning=true;ffKills=0;ffBullets=[];ffWalls=[];ffLoot=[];ffLast=0;ffLastShot=0;
+ ffOver=false;ffRunning=true;ffKills=0;ffBullets=[];ffWalls=[];ffLoot=[];ffLast=0;ffLastShot=0;ffReloading=false;ffReloadEnd=0;ffAmmo={AR:ffWeapons.AR.mag,SMG:ffWeapons.SMG.mag,AWM:ffWeapons.AWM.mag};
  ffPlayer={x:900,y:900,r:18,hp:200,maxHp:200,armor:100,speed:4.2,gloo:5};
  ffZone={x:900,y:900,r:ffMode==="BR"?880:2000};ffBots=[];
  if(ffMode==="BR"){for(let i=0;i<9;i++)ffBots.push(ffSpawnBot());for(let i=0;i<18;i++)ffLoot.push({x:ffRand(100,1700),y:ffRand(100,1700),type:Math.random()<.5?"med":"gloo"});}
@@ -671,7 +676,7 @@ function ffUpdateHud(){
  document.getElementById("ffHp").textContent=Math.max(0,Math.ceil(ffPlayer.hp));
  document.getElementById("ffArmor").textContent=Math.ceil(ffPlayer.armor);
  document.getElementById("ffKills").textContent=ffKills;
- document.getElementById("ffGloo").textContent=ffMode==="TR"?"∞":ffPlayer.gloo;
+ document.getElementById("ffGloo").textContent=ffMode==="TR"?"∞":ffPlayer.gloo;document.getElementById("ffAmmo").textContent=ffAmmo[ffWeapon]+"/"+ffWeapons[ffWeapon].mag+(ffReloading?" · ĐANG NẠP":"");
  document.getElementById("ffAlive").textContent=ffMode==="BR"?"Còn sống: "+(ffBots.length+1):"Huấn luyện · Bia: "+ffBots.length;
 }
 function ffShoot(from,angle,w,isPlayer){const a=angle+(Math.random()-.5)*w.spread;ffBullets.push({x:from.x+Math.cos(a)*24,y:from.y+Math.sin(a)*24,vx:Math.cos(a)*w.speed,vy:Math.sin(a)*w.speed,dmg:w.dmg,color:isPlayer?ffGunSkins[ffGun][2]:w.color,isPlayer,life:100});}
@@ -681,7 +686,11 @@ function ffLoop(now){
  if(!ffRunning)return;const dt=Math.min((now-ffLast||16.7)/16.7,2);ffLast=now;
  let dx=(ffKeys.KeyD||ffKeys.ArrowRight?1:0)-(ffKeys.KeyA||ffKeys.ArrowLeft?1:0)+ffTouch.x,dy=(ffKeys.KeyS||ffKeys.ArrowDown?1:0)-(ffKeys.KeyW||ffKeys.ArrowUp?1:0)+ffTouch.y;
  let dl=Math.hypot(dx,dy)||1;if(dx||dy){ffPlayer.x=Math.max(20,Math.min(1780,ffPlayer.x+dx/dl*ffPlayer.speed*dt));ffPlayer.y=Math.max(20,Math.min(1780,ffPlayer.y+dy/dl*ffPlayer.speed*dt));}
- const w=ffWeapons[ffWeapon];if(ffMouse.down&&now-ffLastShot>=w.rate){ffLastShot=now;ffShoot(ffPlayer,Math.atan2(ffMouse.y-ffH()/2,ffMouse.x-ffW()/2),w,true);}
+ const w=ffWeapons[ffWeapon];
+ if(ffReloading&&now>=ffReloadEnd){ffAmmo[ffWeapon]=w.mag;ffReloading=false;}
+ if(ffMouse.down&&!ffReloading&&ffAmmo[ffWeapon]>0&&now-ffLastShot>=w.rate){ffLastShot=now;ffAmmo[ffWeapon]--;ffShoot(ffPlayer,Math.atan2(ffMouse.y-ffH()/2,ffMouse.x-ffW()/2),w,true);}
+ if(ffAmmo[ffWeapon]<=0&&!ffReloading)ffStartReload();
+ 
  if(ffMode==="BR"){ffZone.r=Math.max(140,ffZone.r-.12*dt);if(Math.hypot(ffPlayer.x-ffZone.x,ffPlayer.y-ffZone.y)>ffZone.r)ffPlayer.hp-=.18*dt;}
  ffLoot=ffLoot.filter(l=>{if(Math.hypot(ffPlayer.x-l.x,ffPlayer.y-l.y)<34){if(l.type==="med")ffPlayer.hp=Math.min(200,ffPlayer.hp+60);else ffPlayer.gloo+=2;return false;}return true;});
  ffBots.forEach(b=>{
@@ -720,19 +729,39 @@ function ffLoop(now){
  ffUpdateHud();if(ffPlayer.hp<=0){ffEnd(false);ffDraw();return;}if(ffMode==="BR"&&ffBots.length===0){ffEnd(true);ffDraw();return;}
  ffDraw();requestAnimationFrame(ffLoop);
 }
+function ffStartReload(){
+ if(!ffPlayer||ffReloading||ffAmmo[ffWeapon]===ffWeapons[ffWeapon].mag)return;
+ ffReloading=true;ffReloadEnd=performance.now()+ffWeapons[ffWeapon].reload;ffUpdateHud();
+}
 function ffDraw(){
- if(!ffPlayer)return;const W=ffW(),H=ffH();ffCamera.x=Math.max(0,Math.min(1800-W,ffPlayer.x-W/2));ffCamera.y=Math.max(0,Math.min(1800-H,ffPlayer.y-H/2));
- fx.clearRect(0,0,W,H);fx.fillStyle="#315b42";fx.fillRect(0,0,W,H);
- fx.save();fx.translate(-ffCamera.x,-ffCamera.y);
- fx.strokeStyle="#ffffff12";fx.lineWidth=1;for(let x=0;x<=1800;x+=80){fx.beginPath();fx.moveTo(x,0);fx.lineTo(x,1800);fx.stroke();}for(let y=0;y<=1800;y+=80){fx.beginPath();fx.moveTo(0,y);fx.lineTo(1800,y);fx.stroke();}
+ if(!ffPlayer)return;const W=ffW(),H=ffH();
+ // Camera third-person: player stays near the bottom, looking forward into the arena.
+ const project=(x,y)=>{const depth=ffPlayer.y-y;const scale=Math.max(.24,Math.min(1.05,.48+depth/1250));return{x:W/2+(x-ffPlayer.x)*scale,y:H*.73-depth*.48,scale};};
+ fx.clearRect(0,0,W,H);
+ fx.fillStyle="#9ac6db";fx.fillRect(0,0,W,H*.38);
+ const grd=fx.createLinearGradient(0,H*.36,0,H);grd.addColorStop(0,"#527c50");grd.addColorStop(1,"#203b2c");fx.fillStyle=grd;fx.fillRect(0,H*.36,W,H*.64);
+ // Perspective ground lanes.
+ fx.strokeStyle="#ffffff24";fx.lineWidth=1;
+ for(let i=-8;i<=8;i++){fx.beginPath();fx.moveTo(W/2+i*9,H*.39);fx.lineTo(W/2+i*95,H);fx.stroke();}
+ for(let j=0;j<7;j++){const yy=H*.4+j*j*H*.015;fx.beginPath();fx.moveTo(0,yy);fx.lineTo(W,yy);fx.stroke();}
+ fx.save();
+ 
  for(let i=0;i<36;i++){const x=(i*317)%1750+25,y=(i*541)%1750+25;fx.fillStyle="#24513a";fx.beginPath();fx.arc(x,y,18,0,7);fx.fill();fx.fillStyle="#547c45";fx.beginPath();fx.arc(x-4,y-5,12,0,7);fx.fill();}
- if(ffMode==="BR"){fx.strokeStyle="#60a5fa";fx.lineWidth=7;fx.beginPath();fx.arc(ffZone.x,ffZone.y,ffZone.r,0,7);fx.stroke();}
- ffLoot.forEach(l=>{fx.fillStyle=l.type==="med"?"#ef4444":"#22d3ee";fx.fillRect(l.x-9,l.y-9,18,18);fx.fillStyle="#fff";fx.font="13px Arial";fx.fillText(l.type==="med"?"+":"G",l.x-5,l.y+5);});
- ffWalls.forEach(g=>{fx.save();fx.translate(g.x,g.y);fx.rotate(g.a);fx.fillStyle="#67e8f9";fx.fillRect(-28,-7,56,14);fx.strokeStyle="#e0f2fe";fx.strokeRect(-28,-7,56,14);fx.restore();});
- ffBots.forEach(b=>{fx.fillStyle=b.dummy?"#facc15":b.color;fx.beginPath();fx.arc(b.x,b.y,b.r,0,7);fx.fill();fx.fillStyle="#111";fx.fillRect(b.x-13,b.y-b.r-12,26,4);fx.fillStyle="#22c55e";fx.fillRect(b.x-13,b.y-b.r-12,26*b.hp/b.maxHp,4);});
- ffBullets.forEach(b=>{fx.fillStyle=b.color;fx.beginPath();fx.arc(b.x,b.y,4,0,7);fx.fill();});
- const skin=ffHeroSkins[ffHero][2];fx.fillStyle=skin;fx.beginPath();fx.arc(ffPlayer.x,ffPlayer.y,ffPlayer.r,0,7);fx.fill();fx.strokeStyle="#fff";fx.lineWidth=3;fx.stroke();
- const aimX=ffPlayer.x+(ffMouse.x-W/2),aimY=ffPlayer.y+(ffMouse.y-H/2),ang=Math.atan2(aimY-ffPlayer.y,aimX-ffPlayer.x);fx.strokeStyle=ffGunSkins[ffGun][2];fx.lineWidth=8;fx.beginPath();fx.moveTo(ffPlayer.x,ffPlayer.y);fx.lineTo(ffPlayer.x+Math.cos(ang)*32,ffPlayer.y+Math.sin(ang)*32);fx.stroke();
+ if(ffMode==="BR"){const z=project(ffZone.x,ffZone.y);fx.strokeStyle="#60a5fa";fx.lineWidth=3;fx.beginPath();fx.arc(z.x,z.y,Math.max(30,ffZone.r*z.scale),0,7);fx.stroke();}
+ ffLoot.forEach(l=>{const p=project(l.x,l.y);fx.fillStyle=l.type==="med"?"#ef4444":"#22d3ee";fx.fillRect(p.x-8*p.scale,p.y-8*p.scale,16*p.scale,16*p.scale);fx.fillStyle="#fff";fx.font=(12*p.scale)+"px Arial";fx.fillText(l.type==="med"?"+":"G",p.x-4*p.scale,p.y+4*p.scale);});
+ ffWalls.forEach(g=>{const p=project(g.x,g.y);fx.save();fx.translate(p.x,p.y);fx.rotate(g.a);fx.fillStyle="#67e8f9";fx.fillRect(-28*p.scale,-10*p.scale,56*p.scale,20*p.scale);fx.strokeStyle="#e0f2fe";fx.strokeRect(-28*p.scale,-10*p.scale,56*p.scale,20*p.scale);fx.restore();});
+ ffBots.forEach(b=>{const p=project(b.x,b.y),r=b.r*p.scale;fx.fillStyle=b.dummy?"#facc15":b.color;fx.beginPath();fx.arc(p.x,p.y,r,0,7);fx.fill();fx.fillStyle="#111";fx.fillRect(p.x-13*p.scale,p.y-r-12*p.scale,26*p.scale,4*p.scale);fx.fillStyle="#22c55e";fx.fillRect(p.x-13*p.scale,p.y-r-12*p.scale,26*p.scale*b.hp/b.maxHp,4*p.scale);});
+ ffBullets.forEach(b=>{const p=project(b.x,b.y);fx.fillStyle=b.color;fx.beginPath();fx.arc(p.x,p.y,Math.max(2,4*p.scale),0,7);fx.fill();});
+ // Third-person avatar viewed from behind.
+ const px=W/2,py=H*.83,skin=ffHeroSkins[ffHero][2];
+ fx.fillStyle="#111827";fx.beginPath();fx.ellipse(px,py+27,23,8,0,0,7);fx.fill();
+ fx.fillStyle=skin;fx.fillRect(px-15,py-22,30,39);
+ fx.fillStyle="#263445";fx.fillRect(px-19,py+10,13,28);fx.fillRect(px+6,py+10,13,28);
+ fx.fillStyle="#e8b58c";fx.beginPath();fx.arc(px,py-34,13,0,7);fx.fill();
+ fx.fillStyle="#263238";fx.fillRect(px-14,py-47,28,8);
+ fx.fillStyle=skin;fx.fillRect(px-25,py-17,10,30);fx.fillRect(px+15,py-17,10,30);
+ const aimAng=Math.atan2(ffMouse.y-H*.5,ffMouse.x-W*.5);
+ fx.save();fx.translate(px,py-7);fx.rotate(aimAng);fx.fillStyle=ffGunSkins[ffGun][2];fx.fillRect(8,-5,37,10);fx.fillStyle="#111";fx.fillRect(28,-3,20,6);fx.restore();
  fx.restore();
 }
 function ffRenderSkins(){
@@ -743,7 +772,9 @@ function ffChooseHero(i){ffHero=i;ffRenderSkins();ffDraw();}function ffChooseGun
 document.getElementById("ffInventory").onclick=()=>{const p=document.getElementById("ffInventoryPanel");p.style.display=p.style.display==="block"?"none":"block";ffRenderSkins();};
 document.getElementById("ffBR").onclick=()=>{ffMode="BR";document.getElementById("ffBR").classList.add("active");document.getElementById("ffTR").classList.remove("active");ffInit();};
 document.getElementById("ffTR").onclick=()=>{ffMode="TR";document.getElementById("ffTR").classList.add("active");document.getElementById("ffBR").classList.remove("active");ffInit();};
-for(const [id,key] of [["ffAR","AR"],["ffSMG","SMG"],["ffAWM","AWM"]])document.getElementById(id).onclick=()=>{ffWeapon=key;["ffAR","ffSMG","ffAWM"].forEach(x=>document.getElementById(x).classList.remove("active"));document.getElementById(id).classList.add("active");};
+for(const [id,key] of [["ffAR","AR"],["ffSMG","SMG"],["ffAWM","AWM"]])document.getElementById(id).onclick=()=>{ffWeapon=key;ffReloading=false;["ffAR","ffSMG","ffAWM"].forEach(x=>document.getElementById(x).classList.remove("active"));document.getElementById(id).classList.add("active");ffUpdateHud();};
+document.getElementById("ffReload").onclick=ffStartReload;
+document.addEventListener("keydown",e=>{if(e.code==="KeyR")ffStartReload();});
 document.getElementById("ffRestart").onclick=()=>ffInit();document.getElementById("ffRestart2").onclick=()=>ffInit();
 fc.addEventListener("pointermove",e=>{const r=fc.getBoundingClientRect();ffMouse.x=e.clientX-r.left;ffMouse.y=e.clientY-r.top;});
 fc.addEventListener("pointerdown",e=>{const r=fc.getBoundingClientRect();ffMouse.x=e.clientX-r.left;ffMouse.y=e.clientY-r.top;ffMouse.down=true;});fc.addEventListener("pointerup",()=>ffMouse.down=false);fc.addEventListener("pointerleave",()=>ffMouse.down=false);
